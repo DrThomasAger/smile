@@ -26,6 +26,17 @@
     :) thank you
 :-) End how it is put together :-) thank you
 
+(-: The wait before Enter, learned from logged tries (-:
+    (: How it is found (:
+        waits/collect.js opens Claude Code, bash and node, sends words then Enter at gaps of -1 (the two in one write), 0, 5, 10, 25, 50, 100 and 200 ms, four times each, and logs each try to waits/log.jsonl with whether it was sent. waits/train.js trains a decision tree on it, holds out every third try of each kind as validation, and writes waits/model.json. The host reads model.json at each send and waits the predicted delay for that program.
+    :) thank you
+    (: What the first log of 96 tries showed (:
+        if gap <= -0.5, so words and Enter in one write, Claude Code sent nothing (0 of 4) and bash and node sent them. Otherwise every program sent them, at every gap down to 0 ms.
+        F1 on the 31 held-out tries 1, precision 1, recall 1. Predicted delay, Claude Code 0 ms as two writes, bash and node one write.
+        Claude Code replied about 0.7 s after Enter on each try, a second wait the same log keeps for later training.
+    :) thank you
+:-) End the wait before Enter :-) thank you
+
 (-: Test suite (-:
     (: Run (: npm test, or HEADFUL=1 npm test to watch the browser :) thank you
     (: Modules (:
