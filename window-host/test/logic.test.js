@@ -104,6 +104,17 @@ each('H25 screenAnswer', [
   ['only the end of the output is read', trust + 'x'.repeat(K.SCREEN_TAIL), null, null],
 ], (tail, last, want) => eq((L.screenAnswer(tail, K.SCREENS, last) || {}).name || null, want));
 test('H26 screenAnswer takes other rules as data', () => eq(L.screenAnswer('Press any key', [{ name: 'any key', when: /Pressanykey/, keys: [' '] }]).keys, [' ']));
+each('H27 healthOf', [
+  ['writing a moment ago is running', { id: '1', alive: true, last: 99000 }, 'running', 'running'], ['never wrote is starting', { id: '1', alive: true, last: 0 }, 'starting', 'starting'],
+  ['silent for the cap is quiet', { id: '1', alive: true, last: 100000 - K.STALE_MS }, 'quiet', 'quiet for 60 s'], ['one millisecond under the cap is running', { id: '1', alive: true, last: 100001 - K.STALE_MS }, 'running', 'running'],
+  ['ended', { id: '1', alive: false, last: 5 }, 'ended', 'ended'], ['a kept loop that ended starts again', { id: '1', alive: false, keep: true, last: 5 }, 'ended', 'ended, starting again'],
+  ['a clock behind the last write is running', { id: '1', alive: true, last: 200000 }, 'running', 'running'],
+], (w, state, says) => { const hh = L.healthOf(w, 100000); eq([hh.state, hh.says], [state, says]); });
+test('H28 healthAll counts each state and says whether a Prompter is open', () => {
+  const a = L.healthAll([{ id: '1', alive: true, last: 99000, role: 'prompter' }, { id: '2', alive: true, last: 1 }, { id: '3', alive: false, last: 1 }, { id: '4', alive: true, last: 0 }], 100000);
+  eq([a.running, a.quiet, a.ended, a.starting, a.prompter], [1, 1, 1, 1, true]); eq(L.healthAll(null, 1), { windows: [], running: 0, quiet: 0, ended: 0, starting: 0, prompter: false });
+  eq(L.healthAll([{ id: '1', alive: false, role: 'prompter', last: 1 }], 5).prompter, false);
+});
 test('H24 the worst inputs answer within 50 ms each', () => {
   const big = ('\x1b[31mA1 lotus\x1b[0m ').repeat(K.BUFFER / 18 | 0), crowd = Array.from({ length: 4444 }, (_, i) => ({ id: String(i), alive: i % 2 === 0, role: 'worker', cmd: 'bash', keep: i % 3 === 0 }));
   for (const [name, fn] of [['plain', () => L.plain(big)], ['followed', () => L.followed(big, 'A1', 'A1')], ['targets', () => L.targets(crowd, crowd.map(w => w.id))], ['workersFor', () => L.workersFor(crowd, crowd[0], crowd.map(w => w.id))],

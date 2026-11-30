@@ -21,6 +21,8 @@ body{overflow:hidden;font:13px/1.45 var(--font-ui);color:var(--ink)}
 .tt span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 1px rgba(0,0,0,.6)}
 .tt button{position:relative;z-index:1;padding:1px 8px;font-size:12px}
 .tt input{position:relative;z-index:1}
+.tt .health{position:relative;z-index:1;font-style:normal;white-space:nowrap}
+#health{white-space:nowrap}
 .body{flex:1;margin-top:2px;background:#07071a}
 #swarm{position:absolute;right:14px;top:14px;bottom:58px;width:360px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:0 0 12px;z-index:9000}
 #swarm .w98-titlebar{border-radius:10px 10px 0 0}
@@ -71,7 +73,7 @@ body{overflow:hidden;font:13px/1.45 var(--font-ui);color:var(--ink)}
   <label style="font-size:11px" title="Answers Claude Code's first screens, its text style and trusting the folder it opens in"><input type="checkbox" id="answer" checked> answer first screens</label>
   <input id="custom" placeholder="any command line program" style="width:260px">
   <button class="w98-button" id="launch">Open as window</button>
-  <button class="aero-button" id="panelBtn">Sangha</button><span class="w98-tray" id="status" style="margin-left:auto;color:#999"></span>
+  <button class="aero-button" id="panelBtn">Sangha</button><span class="w98-tray" id="health" title="The state of every window"></span><span class="w98-tray" id="status" style="margin-left:auto;color:#999"></span>
 </div>
 <script src="/vendor/@xterm/xterm/lib/xterm.js"></script>
 <script src="/vendor/@xterm/addon-fit/lib/addon-fit.js"></script>
@@ -119,6 +121,12 @@ async function sendAll(viaPrompter) {
   const r = await api(viaPrompter ? '/api/prompter' : '/api/swarm', { ids, text, values: $('#judge').checked ? $('#values').value : undefined, instruction: $('#msg').value });
   $('#status').textContent = r.error || (viaPrompter ? `sent to the Prompter, window ${r.sent[0]}` : `sent to windows ${r.sent.join(', ') || 'none'}`);
 }
+// the state of every window, on its title bar and in the tray, read every 3 s
+const watch = async () => { const hl = await api('/api/health'); for (const w of hl.windows) { const el = wins[w.id]; if (!el) continue; let b = el.el.querySelector('.health');
+    if (!b) { b = document.createElement('i'); b.className = 'health aero-badge'; el.el.querySelector('.tt span').after(b); }
+    b.textContent = w.says + (w.restarts ? `, ${w.restarts} restarts` : ''); b.className = 'health aero-badge ' + ({ running: 'green', quiet: 'sun', ended: '', starting: 'aqua' }[w.state]); }
+  $('#health').textContent = `${hl.running} running, ${hl.quiet} quiet, ${hl.ended} ended${hl.prompter ? ', Prompter open' : ''}`; };
+setInterval(watch, 3000); watch();
 setInterval(async () => { $('#ledger').textContent = (await api('/api/ledger')).trim().split('\n').slice(-12).join('\n'); }, 3000);
 api('/api/windows').then(ws => ws.filter(w => w.alive).forEach(w => openWindow(w.id, (w.role === 'prompter' ? 'Prompter, ' : '') + (w.keep ? 'kept, ' : '') + w.cmd)));
 </script></body></html>

@@ -33,3 +33,9 @@ test('A8 every spawn is written to the ledger', async () => {
   const { id } = await h.json('/api/spawn', { cmd: 'bash' });
   assert.ok((await h.ledger()).some(e => e.kind === 'spawn' && e.id === id));
 });
+
+test('A9 health gives the state of every window and their counts', async () => {
+  const live = (await h.json('/api/spawn', { cmd: 'bash --norc' })).id, done = (await h.json('/api/spawn', { cmd: 'true' })).id;
+  await until(async () => { const x = await h.json('/api/health'); return x.windows.find(w => w.id === live)?.state === 'running' && x.windows.find(w => w.id === done)?.state === 'ended'; });
+  const x = await h.json('/api/health'); assert.ok(x.running >= 1 && x.ended >= 1); assert.strictEqual(x.prompter, false);
+});

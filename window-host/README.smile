@@ -11,6 +11,7 @@
         After a window follows an instruction, a model reads what it wrote against the sworn values with the prompt in values-judge.smile, and answers ADHERES or DEPARTS. A departure is sent back to the window with the judge's sentence. SMILE_JUDGE names the judge command, by default Claude Code on its smallest model.
         Seen with a real Claude Code window: it followed on the first try and the judge answered ADHERES. The words and the Enter are written 200 ms apart, since Claude Code took them together as one paste and submitted nothing.
         A window opened with answer first screens on has the first screens of its program answered by the host, Claude Code's text style and its question whether the folder is trusted. The screens and their keys are rows of data, K.SCREENS in logic.js, so another program's screen is one new row.
+        Every window's state is read every 3 s, starting, running, quiet for N s, or ended, with its count of restarts. It is shown on the window's title bar and counted in the tray, and GET /api/health gives it as data to any agent that watches the Sangha.
         On a phone the windows stack full width and the Sangha panel opens from the taskbar.
     :) thank you
     (: Start (:
@@ -36,7 +37,7 @@
         G values.test.js, the sworn values judge with a stand-in command, adheres sent once, departs sent back up to the retries, what the judge is given, no judge with no values, no judge for a window that never followed
         H logic.test.js, 107 hypotheses on the pure decisions with no host running, nil and empty inputs, caps reached, the largest crowd, and the worst inputs answering within 50 ms
         I robust.test.js, what the running host refuses, not JSON, no command, no words, no png, unknown calls, files it gives to no browser, other addresses of the machine, keys after a kept loop starts again, refused resizes, forty four sends at once
-        real-agents.e2e.js, run by hand since it calls models, the real judge answering DEPARTS and a real Claude Code as the Prompter prompting a worker itself
+        real-agents.e2e.js, run by hand since it calls models, the real judge answering DEPARTS, the host answering the first screens of two real Claude Code windows, the real Prompter prompting the real worker itself, and the worker following
         E ui.test.js, real browser, open from taskbar and custom command, typing and drawn output, ended marker, close, fill, drag, focus order, terminal resize, send button greyed until an instruction exists, every panel setting in the Smile prompt, ticked windows only, screenshot in the prompt, live ledger panel, windows restored after reload, the Prompter button, the phone layout
     :) thank you
 :-) End test suite :-) thank you

@@ -81,3 +81,8 @@ test('E18 on a phone the windows stack full width and the Sangha panel opens fro
   const bb = await p.locator('.win').first().boundingBox(); assert.ok(bb.width > 360);
   assert.ok(!(await p.isVisible('#swarm'))); await p.click('#panelBtn'); assert.ok(await p.isVisible('#swarm'));
 });
+test('E19 each window shows its state on its title bar and the tray counts them', async () => {
+  const w = await open(); await until(async () => /running|starting/.test(await w.locator('.health').textContent().catch(() => '')), 8000);
+  const d = await open('true'); await until(async () => /ended/.test(await d.locator('.health').textContent().catch(() => '')), 10000);
+  await until(async () => /1 ended/.test(await p.textContent('#health')), 8000);
+});

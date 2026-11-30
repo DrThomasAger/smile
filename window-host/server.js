@@ -96,6 +96,7 @@ const body = req => new Promise((ok, no) => { let b = '', n = 0;
 
 const routes = {
   'GET /api/windows': () => all().map(w => ({ id: w.id, cmd: w.cmd, alive: w.alive, keep: w.keep, role: w.role, answer: w.answer, restarts: w.restarts })),
+  'GET /api/health': () => L.healthAll(all(), Date.now()),
   'POST /api/spawn': b => { const r = L.spawnRequest(b); if (r.error) return { status: 400, error: r.error }; return { id: spawn(r.cmd, r.cwd, r).id }; },
   'POST /api/kill': b => { const w = windows.get(String(b.id)); if (w) { windows.delete(w.id); try { w.term.kill(); } catch (e) {} save(); } return { ok: true }; },
   'POST /api/swarm': b => typeof b.text === 'string' && b.text.trim() ? swarm(b) : { status: 400, error: 'an instruction needs words' },

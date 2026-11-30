@@ -26,6 +26,7 @@ const K = {
     { name: 'a screen that waits for Enter to confirm', when: /Entertoconfirm/, keys: ['\r'] },
   ],
   SCREEN_TAIL: 4000, KEY_GAP_MS: 300,
+  STALE_MS: 60000,                         // a live window that has written nothing for this long is said to be quiet
   // the only folders and files of the host a browser is given
   SERVED: ['index.html', 'styles/', 'assets/', 'node_modules/@xterm/', 'node_modules/html2canvas/dist/'],
 };
@@ -85,6 +86,15 @@ const keepTail = (buf, more) => (String(buf ?? '') + more).slice(-K.BUFFER);
 const screenAnswer = (tail, rules = K.SCREENS, lastAnswered = null) => { const s = plain(String(tail ?? '').slice(-K.SCREEN_TAIL)).replace(/\s+/g, '');
   const r = (rules || []).find(x => x.when.test(s)); return r && r.name !== lastAnswered ? r : null; };
 
+// The state of one window for whoever watches the Sangha, as plain data. w: { id, alive, keep, role, restarts, last }, last
+// is when it last wrote, 0 for never. state is one of ended, starting, quiet, running.
+const healthOf = (w, now) => { const quietMs = w.last ? Math.max(0, now - w.last) : null;
+  const state = !w.alive ? 'ended' : w.last === 0 || w.last == null ? 'starting' : quietMs >= K.STALE_MS ? 'quiet' : 'running';
+  return { id: w.id, role: w.role || K.WORKER, keep: !!w.keep, restarts: w.restarts || 0, state, quietMs,
+    says: state === 'ended' ? (w.keep ? 'ended, starting again' : 'ended') : state === 'starting' ? 'starting' : state === 'quiet' ? `quiet for ${Math.round(quietMs / 1000)} s` : 'running' }; };
+const healthAll = (windows, now) => { const each = (windows || []).map(w => healthOf(w, now)); const n = s => each.filter(h => h.state === s).length;
+  return { windows: each, running: n('running'), quiet: n('quiet'), ended: n('ended'), starting: n('starting'), prompter: each.some(h => h.role === K.PROMPTER && h.state !== 'ended') }; };
+
 // The file of the host a web path names, or null. Only what K.SERVED lists is given, and nothing above the root.
 const servedFile = (root, pathname) => {
   let p; try { p = decodeURIComponent(String(pathname ?? '')); } catch (e) { return null; }
@@ -96,5 +106,5 @@ const servedFile = (root, pathname) => {
   return { file: path.join(root, ...rel.split('/')), type: K.MIME[path.extname(rel).toLowerCase()] || 'application/octet-stream' };
 };
 
-module.exports = { screenAnswer, K, plain, oneLine, ackFor, withAck, count, followed, afterWait, afterJudge, ledgerKind, judgeNote, judgePrompt, parseJudge,
+module.exports = { healthOf, healthAll, screenAnswer, K, plain, oneLine, ackFor, withAck, count, followed, afterWait, afterJudge, ledgerKind, judgeNote, judgePrompt, parseJudge,
   targets, prompterOf, workersFor, prompterText, toKeep, restarts, spawnRequest, shotBytes, fromPage, lastLines, keepTail, servedFile };
