@@ -48,6 +48,10 @@ function spawn(cmd, cwd, opts = {}) {
   return w;
 }
 
+// the tree's predicted waits before Enter, read at each send so a new training is used at once
+const readModel = () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'waits', 'model.json'), 'utf8')); } catch (e) { return null; } };
+const readFirst = () => { try { return fs.readFileSync(process.env.SMILE_FIRST || path.join(__dirname, 'first.smile'), 'utf8'); } catch (e) { return ''; } };
+
 // The sworn values judge. A model reads what a window wrote against the sworn values with values-judge.smile.
 const judge = given => new Promise(res => {
   const c = run(JUDGE, { shell: true, stdio: ['pipe', 'pipe', 'pipe'] }); let out = '';
@@ -62,16 +66,18 @@ const judge = given => new Promise(res => {
 function swarm({ ids, text, retries = K.RETRIES, waitMs = K.WAIT_MS, values, instruction } = {}) {
   const to = L.targets(all(), ids);
   const job = Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ack = L.ackFor(job);
-  const typed = L.withAck(text, ack);
+  const typed = L.withAck(text, ack), first = readFirst();
+  const FIRST_FOR = process.env.SMILE_FIRST_FOR ? process.env.SMILE_FIRST_FOR.split(',') : K.AI_PROGRAMS;
   for (const w of to) {
     let tries = 0;
     const send = note => {
       const mark = w.buf.length; tries++;
       // The words and the Enter are written apart. Written together, Claude Code took them as one paste and kept the
       // Enter as a line inside its box, so nothing was submitted. Found with a real Claude Code window.
-      w.term.write(L.oneLine(typed + (note || '')));
-      setTimeout(() => { if (w.alive) w.term.write('\r'); }, K.ENTER_AFTER_MS);
-      log({ kind: 'prompt', job, id: w.id, tries, text: typed });
+      // first.smile goes before the instruction for every AI the host runs, so each reads it first
+      const gap = L.enterDelay(readModel(), w.cmd), words = L.oneLine((L.readsFirst(w.cmd, FIRST_FOR) ? L.withFirst(typed, first) : typed) + (note || ''));
+      if (gap < 0) w.term.write(words + '\r'); else { w.term.write(words); setTimeout(() => { if (w.alive) w.term.write('\r'); }, gap); }
+      log({ kind: 'prompt', job, id: w.id, tries, text: words, enterGap: gap });
       setTimeout(async () => {
         const since = w.buf.slice(mark), f = L.followed(since, typed, ack);
         log({ kind: f ? 'followed' : 'not-followed', job, id: w.id, tries });
@@ -84,7 +90,7 @@ function swarm({ ids, text, retries = K.RETRIES, waitMs = K.WAIT_MS, values, ins
       }, waitMs);
     };
     // typed only once the program has drawn and gone quiet, so the words are shown back once
-    const ready = () => (w.buf && Date.now() - w.last > K.QUIET_MS) || !w.alive ? send() : setTimeout(ready, K.READY_POLL_MS);
+    const r0 = Date.now(); const ready = () => (w.buf && Date.now() - w.last > K.QUIET_MS) || !w.alive || Date.now() - r0 > K.READY_MAX_MS ? send() : setTimeout(ready, K.READY_POLL_MS);
     ready();
   }
   return { job, ack, sent: to.map(w => w.id) };
