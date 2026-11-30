@@ -42,5 +42,55 @@
    "n": 56
   },
   "n": 65
+ },
+ "resend": {
+  "trained": "2026-11-30T22:36:58.761Z",
+  "validation": {
+   "f1": 1,
+   "precision": 1,
+   "recall": 1,
+   "tp": 196,
+   "fp": 0,
+   "fn": 0
+  },
+  "waits": {
+   "claude": 2000,
+   "bash": 500,
+   "node": 500
+  },
+  "slowest": {
+   "claude": 854,
+   "bash": 51,
+   "node": 51
+  },
+  "tree": {
+   "split": {
+    "f": "wait",
+    "le": 750
+   },
+   "yes": {
+    "split": {
+     "f": "program",
+     "eq": "claude"
+    },
+    "yes": {
+     "leaf": true,
+     "label": false,
+     "n": 38
+    },
+    "no": {
+     "leaf": true,
+     "label": true,
+     "n": 85
+    },
+    "n": 123
+   },
+   "no": {
+    "leaf": true,
+    "label": true,
+    "n": 307
+   },
+   "n": 430
+  }
  }
 }
