@@ -115,6 +115,19 @@ test('H28 healthAll counts each state and says whether a Prompter is open', () =
   eq([a.running, a.quiet, a.ended, a.starting, a.prompter], [1, 1, 1, 1, true]); eq(L.healthAll(null, 1), { windows: [], running: 0, quiet: 0, ended: 0, starting: 0, prompter: false });
   eq(L.healthAll([{ id: '1', alive: false, role: 'prompter', last: 1 }], 5).prompter, false);
 });
+each('H29 withFirst', [
+  ['the first lines go before the instruction on one line', '(: SMILE (PROMPT SYSTEM) SYNTAX :)\n(-: First (-:\n  > in parallel\n:-) End :-)', 'climb', '(-: First (-: > in parallel :-) End :-) climb'],
+  ['no first lines leaves the instruction as it is', '', 'climb', 'climb'], ['nil first lines', null, 'climb', 'climb'], ['only the tag line', '(: SMILE (PROMPT SYSTEM) SYNTAX :)\n', 'climb', 'climb'],
+], (first, text, want) => eq(L.withFirst(text, first), want));
+each('H30 programOf and enterDelay', [
+  ['a plain command', 'claude --model x', 'claude'], ['a path on Windows', 'C:\\tools\\Claude.EXE -p', 'claude'], ['a path on Linux', '/usr/bin/bash --norc', 'bash'], ['nil', null, ''],
+], (cmd, want) => eq(L.programOf(cmd), want));
+test('H31 enterDelay uses the model for a known program and K.ENTER_AFTER_MS otherwise, and keeps -1 and 0', () => {
+  const m = { delays: { claude: 25, bash: 0, node: -1 } };
+  eq(L.enterDelay(m, 'claude -p'), 25); eq(L.enterDelay(m, 'bash'), 0); eq(L.enterDelay(m, 'node'), -1); eq(L.enterDelay(m, 'gemini'), K.ENTER_AFTER_MS);
+  eq(L.enterDelay(null, 'claude'), K.ENTER_AFTER_MS); eq(L.enterDelay({ delays: { claude: null } }, 'claude'), K.ENTER_AFTER_MS);
+});
+test('H32 readsFirst is true for AI programs and false for shells', () => { eq(L.readsFirst('claude -p'), true); eq(L.readsFirst('C:\\x\\gemini.cmd'), true); eq(L.readsFirst('bash'), false); eq(L.readsFirst('node'), false); eq(L.readsFirst('bash', ['bash']), true); eq(L.readsFirst(null), false); });
 test('H24 the worst inputs answer within 50 ms each', () => {
   const big = ('\x1b[31mA1 lotus\x1b[0m ').repeat(K.BUFFER / 18 | 0), crowd = Array.from({ length: 4444 }, (_, i) => ({ id: String(i), alive: i % 2 === 0, role: 'worker', cmd: 'bash', keep: i % 3 === 0 }));
   for (const [name, fn] of [['plain', () => L.plain(big)], ['followed', () => L.followed(big, 'A1', 'A1')], ['targets', () => L.targets(crowd, crowd.map(w => w.id))], ['workersFor', () => L.workersFor(crowd, crowd[0], crowd.map(w => w.id))],

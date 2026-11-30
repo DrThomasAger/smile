@@ -9,7 +9,8 @@ const K = {
   BUFFER: 200000,                          // characters of each window's output kept
   COLS: 100, ROWS: 30, MAX_COLS: 500, MAX_ROWS: 200,
   RETRIES: 2, WAIT_MS: 20000,              // a window has WAIT_MS to follow, and is sent the instruction 1 + RETRIES times
-  QUIET_MS: 300, READY_POLL_MS: 50,        // a program is typed to once it has drawn and written nothing for QUIET_MS
+  QUIET_MS: 300, READY_POLL_MS: 50, READY_MAX_MS: 3000,   // a program that keeps redrawing, as Claude Code does, is typed to after READY_MAX_MS
+         // a program is typed to once it has drawn and written nothing for QUIET_MS
   ENTER_AFTER_MS: 200,                     // Enter is written this long after the words, see server.js
   RESTART_MS: 500,                         // a kept worker loop starts again this long after it ends
   LEDGER_LINES: 200, JUDGE_MS: 120000, JUDGE_REPLY: 6000, JUDGE_SAID: 400,
@@ -25,6 +26,9 @@ const K = {
     { name: 'Claude Code offers a text style', when: /Choosethetextstyle/, keys: ['\r'] },
     { name: 'a screen that waits for Enter to confirm', when: /Entertoconfirm/, keys: ['\r'] },
   ],
+  // the programs that are AIs, which read first.smile before each instruction. A shell or a REPL is given none,
+  // since the lines are words for an AI and a shell would run them as a command. SMILE_FIRST_FOR changes the list.
+  AI_PROGRAMS: ['claude', 'gemini', 'codex', 'qwen', 'aider', 'opencode', 'cursor-agent', 'pi', 'goose', 'amp'],
   SCREEN_TAIL: 4000, KEY_GAP_MS: 300,
   STALE_MS: 60000,                         // a live window that has written nothing for this long is said to be quiet
   // the only folders and files of the host a browser is given
@@ -38,6 +42,14 @@ const oneLine = s => String(s ?? '').replace(/[\r\n]+/g, ' ');
 // The acknowledgement of one job, and the instruction carrying it.
 const ackFor = job => K.ACK + job;
 const withAck = (text, ack) => { const t = String(text ?? ''); return t.includes(K.PLACE) ? t.split(K.PLACE).join(ack) : `${t} (: Begin your reply with ${ack} :)`; };
+// The wait before Enter for a program, from the tree's predicted delays in waits/model.json, by the program's
+// first word. A program the log has not seen, or no model, waits K.ENTER_AFTER_MS. -1 is the words and Enter together.
+const programOf = cmd => String(cmd ?? '').trim().split(/\s+/)[0].replace(/^.*[\\/]/, '').replace(/\.(exe|cmd|bat)$/i, '').toLowerCase();
+const readsFirst = (cmd, list = K.AI_PROGRAMS) => (list || []).includes(programOf(cmd));
+const enterDelay = (model, cmd) => { const d = model && model.delays ? model.delays[programOf(cmd)] : undefined; return Number.isFinite(d) ? d : K.ENTER_AFTER_MS; };
+
+// The lines every CLI reads first, before the instruction, as one line, without the Smile tag line.
+const withFirst = (text, first) => { const f = oneLine(String(first ?? '').replace(/^\(: SMILE \(PROMPT SYSTEM\) SYNTAX :\)\s*/i, '')).replace(/\s+/g, ' ').trim(); return f ? `${f} ${text}` : String(text ?? ''); };
 const count = (s, ack) => ack ? String(s ?? '').split(ack).length - 1 : 0;
 // A window followed when its output since the send names the acknowledgement more often than the typed words do,
 // since a terminal shows back what is typed into it.
@@ -106,5 +118,5 @@ const servedFile = (root, pathname) => {
   return { file: path.join(root, ...rel.split('/')), type: K.MIME[path.extname(rel).toLowerCase()] || 'application/octet-stream' };
 };
 
-module.exports = { healthOf, healthAll, screenAnswer, K, plain, oneLine, ackFor, withAck, count, followed, afterWait, afterJudge, ledgerKind, judgeNote, judgePrompt, parseJudge,
+module.exports = { readsFirst, programOf, enterDelay, withFirst, healthOf, healthAll, screenAnswer, K, plain, oneLine, ackFor, withAck, count, followed, afterWait, afterJudge, ledgerKind, judgeNote, judgePrompt, parseJudge,
   targets, prompterOf, workersFor, prompterText, toKeep, restarts, spawnRequest, shotBytes, fromPage, lastLines, keepTail, servedFile };
