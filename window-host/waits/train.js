@@ -1,5 +1,5 @@
 // (: SMILE (PROMPT SYSTEM) SYNTAX :)
-// Trains the wait tree on waits/log.jsonl, sets aside every third row of each label as validation, prints the rules,
+// Trains the wait tree on waits/log.jsonl, sets aside every third row of each label as validation, prints the tree as if and else branches,
 // the F1 on validation, and the predicted delay for each program, and writes them to waits/model.json for the host.
 const fs = require('fs'), path = require('path'), T = require('./tree');
 const rows = fs.readFileSync(path.join(__dirname, 'log.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse)

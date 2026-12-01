@@ -105,12 +105,12 @@ const keepTail = (buf, more) => (String(buf ?? '') + more).slice(-K.BUFFER);
 
 // The output written since a time, from timed pieces { t, d }, as one string.
 const recentText = (pieces, since) => (pieces || []).filter(p => p.t >= since).map(p => p.d).join('');
-// The busy rule showing in a window's recent output, or null.
+// The busy pattern showing in a window's recent output, or null.
 const busyNow = (tail, rules = K.BUSY) => { const s = plain(String(tail ?? '').slice(-K.BUSY_TAIL)).replace(/\s+/g, ''); return (rules || []).find(r => r.when.test(s)) || null; };
 // After waitMs, whether to wait on: the window is busy and has not waited past the cap.
 const waitOn = ({ busy, waitedMs }) => !!busy && waitedMs < K.BUSY_MAX_MS;
 
-// The first row of rules whose screen is showing, or null. tail is the end of a window's output. A rule is skipped
+// The first row of screen answers whose screen is showing, or null. tail is the end of a window's output. A row is skipped
 // when it was the last one answered and nothing new has been written since, so one screen is answered once.
 const screenAnswer = (tail, rules = K.SCREENS, lastAnswered = null) => { const s = plain(String(tail ?? '').slice(-K.SCREEN_TAIL)).replace(/\s+/g, '');
   const r = (rules || []).find(x => x.when.test(s)); return r && r.name !== lastAnswered ? r : null; };
