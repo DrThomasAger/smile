@@ -29,6 +29,13 @@ const K = {
   // the programs that are AIs, which read first.smile before each instruction. A shell or a REPL is given none,
   // since the lines are words for an AI and a shell would run them as a command. SMILE_FIRST_FOR changes the list.
   AI_PROGRAMS: ['claude', 'gemini', 'codex', 'qwen', 'aider', 'opencode', 'cursor-agent', 'pi', 'goose', 'amp'],
+  // What a program shows while it is still working on a reply, read on the end of its output with every space taken
+  // out. While one shows, the host waits on instead of sending the instruction again. Seen with Claude Code 2.1.330,
+  // whose line reads "esc to interrupt" and "(4s · ↓29 tokens)" while it works.
+  BUSY: [
+    { name: 'Claude Code is working', when: /esctointerrupt|\(\d+s·[↑↓]?\d*\.?\d*k?tokens/ },
+  ],
+  BUSY_TAIL: 1500, BUSY_MAX_MS: 600000, BUSY_RECENT_MS: 2000,   // only output written in the last BUSY_RECENT_MS counts, so a busy line left on the screen from before does not   // a reply is waited on for at most 10 minutes past waitMs
   SCREEN_TAIL: 4000, KEY_GAP_MS: 300,
   STALE_MS: 60000,                         // a live window that has written nothing for this long is said to be quiet
   // the only folders and files of the host a browser is given
@@ -93,6 +100,13 @@ const fromPage = msg => { const d = String(msg ?? '');
 const lastLines = (text, n = K.LEDGER_LINES) => String(text ?? '').split('\n').slice(-n).join('\n');
 const keepTail = (buf, more) => (String(buf ?? '') + more).slice(-K.BUFFER);
 
+// The output written since a time, from timed pieces { t, d }, as one string.
+const recentText = (pieces, since) => (pieces || []).filter(p => p.t >= since).map(p => p.d).join('');
+// The busy rule showing in a window's recent output, or null.
+const busyNow = (tail, rules = K.BUSY) => { const s = plain(String(tail ?? '').slice(-K.BUSY_TAIL)).replace(/\s+/g, ''); return (rules || []).find(r => r.when.test(s)) || null; };
+// After waitMs, whether to wait on: the window is busy and has not waited past the cap.
+const waitOn = ({ busy, waitedMs }) => !!busy && waitedMs < K.BUSY_MAX_MS;
+
 // The first row of rules whose screen is showing, or null. tail is the end of a window's output. A rule is skipped
 // when it was the last one answered and nothing new has been written since, so one screen is answered once.
 const screenAnswer = (tail, rules = K.SCREENS, lastAnswered = null) => { const s = plain(String(tail ?? '').slice(-K.SCREEN_TAIL)).replace(/\s+/g, '');
@@ -118,5 +132,5 @@ const servedFile = (root, pathname) => {
   return { file: path.join(root, ...rel.split('/')), type: K.MIME[path.extname(rel).toLowerCase()] || 'application/octet-stream' };
 };
 
-module.exports = { readsFirst, programOf, enterDelay, withFirst, healthOf, healthAll, screenAnswer, K, plain, oneLine, ackFor, withAck, count, followed, afterWait, afterJudge, ledgerKind, judgeNote, judgePrompt, parseJudge,
+module.exports = { recentText, busyNow, waitOn, readsFirst, programOf, enterDelay, withFirst, healthOf, healthAll, screenAnswer, K, plain, oneLine, ackFor, withAck, count, followed, afterWait, afterJudge, ledgerKind, judgeNote, judgePrompt, parseJudge,
   targets, prompterOf, workersFor, prompterText, toKeep, restarts, spawnRequest, shotBytes, fromPage, lastLines, keepTail, servedFile };

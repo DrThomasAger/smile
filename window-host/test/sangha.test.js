@@ -57,3 +57,15 @@ test('C10 several windows are tracked independently', async () => {
   const { job } = await h.json('/api/swarm', { ids: [a, b], text: 'echo {ACK}', waitMs: 600, retries: 0 });
   await until(async () => new Set((await forJob(job)).filter(e => e.kind === 'followed').map(e => e.id)).size === 2);
 });
+
+test('C13 a window still showing it is working is waited on, not sent the instruction again', async () => {
+  // a stand-in for a working agent, written to its own file so no quoting is needed
+  const f = require('path').join(require('os').tmpdir(), 'smile-busy-stand-in.sh');
+  require('fs').writeFileSync(f, 'read x\nfor i in 1 2 3 4 5 6; do echo "($i s · 29 tokens · esc to interrupt)"; sleep 0.4; done\necho done-lotus\nsleep 9\n', { mode: 0o755 });
+  const id = (await h.json('/api/spawn', { cmd: 'bash ' + f })).id;
+  const { job } = await h.json('/api/swarm', { ids: [id], text: 'lotus # {ACK}', waitMs: 300, retries: 1 });
+  await until(async () => (await forJob(job)).some(e => e.kind === 'still-working'));
+  await until(async () => (await forJob(job)).some(e => e.kind === 'not-followed'), 10000);
+  const rows = await forJob(job), working = rows.findIndex(e => e.kind === 'still-working'), first = rows.findIndex(e => e.kind === 'not-followed');
+  assert.ok(working >= 0 && working < first, 'it waited on before judging');
+});

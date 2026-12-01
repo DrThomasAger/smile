@@ -29,7 +29,7 @@ function spawn(cmd, cwd, opts = {}) {
   const term = pty.spawn(win ? 'powershell.exe' : 'bash', win ? ['-NoLogo', '-Command', cmd] : ['-lc', cmd],
     { name: 'xterm-256color', cols: K.COLS, rows: K.ROWS, cwd: cwd && fs.existsSync(cwd) ? cwd : process.cwd(), env: process.env });
   const old = windows.get(id);
-  const w = { id, cmd, cwd, answer: !!opts.answer, answered: null, keep: !!opts.keep, role: opts.role || K.WORKER, restarts: old ? old.restarts + 1 : 0, term, last: 0,
+  const w = { pieces: [], id, cmd, cwd, answer: !!opts.answer, answered: null, keep: !!opts.keep, role: opts.role || K.WORKER, restarts: old ? old.restarts + 1 : 0, term, last: 0,
     buf: old ? old.buf : '', sockets: old ? old.sockets : new Set(), alive: true };
   const tell = d => w.sockets.forEach(s => { try { s.send(d); } catch (e) {} });
   // With answer on, a first screen the program shows is answered with its keys once it has stopped drawing.
@@ -39,6 +39,7 @@ function spawn(cmd, cwd, opts = {}) {
     w.answered = r.name; log({ kind: 'screen-answered', id, screen: r.name });
     r.keys.forEach((k, i) => setTimeout(() => { if (w.alive) term.write(k); }, i * K.KEY_GAP_MS)); };
   term.onData(d => { w.last = Date.now(); w.buf = L.keepTail(w.buf, d); tell(d);
+    w.pieces.push({ t: w.last, d }); while (w.pieces.length && w.pieces[0].t < w.last - K.BUSY_RECENT_MS) w.pieces.shift();
     if (w.answer) { clearTimeout(looking); looking = setTimeout(look, K.QUIET_MS); } });
   term.onExit(() => { w.alive = false; w.buf = L.keepTail(w.buf, K.ENDED); tell(K.ENDED);
     if (L.restarts(w, windows.get(id))) setTimeout(() => { if (L.restarts(w, windows.get(id))) { log({ kind: 'restart', id }); spawn(cmd, cwd, { id, keep: true, role: w.role, answer: w.answer }); } }, K.RESTART_MS); });
@@ -78,7 +79,10 @@ function swarm({ ids, text, retries = K.RETRIES, waitMs = K.WAIT_MS, values, ins
       const gap = L.enterDelay(readModel(), w.cmd), words = L.oneLine((L.readsFirst(w.cmd, FIRST_FOR) ? L.withFirst(typed, first) : typed) + (note || ''));
       if (gap < 0) w.term.write(words + '\r'); else { w.term.write(words); setTimeout(() => { if (w.alive) w.term.write('\r'); }, gap); }
       log({ kind: 'prompt', job, id: w.id, tries, text: words, enterGap: gap });
-      setTimeout(async () => {
+      const sentAt = Date.now();
+      const judge1 = async () => {
+        // a window still working on its reply is waited on, never sent the instruction again mid-reply
+        if (L.waitOn({ busy: L.busyNow(L.recentText(w.pieces, Date.now() - K.BUSY_RECENT_MS)), waitedMs: Date.now() - sentAt - waitMs }) && !L.followed(w.buf.slice(mark), typed, ack)) { log({ kind: 'still-working', job, id: w.id, tries }); return setTimeout(judge1, Math.min(waitMs, 5000)); }
         const since = w.buf.slice(mark), f = L.followed(since, typed, ack);
         log({ kind: f ? 'followed' : 'not-followed', job, id: w.id, tries });
         const next = L.afterWait({ followed: f, tries, retries, hasValues: !!values });
@@ -87,7 +91,8 @@ function swarm({ ids, text, retries = K.RETRIES, waitMs = K.WAIT_MS, values, ins
         const verdict = await judge({ values, instruction: instruction || typed, reply: L.plain(since) });
         log({ kind: L.ledgerKind(verdict), job, id: w.id, tries, said: verdict.said || verdict.error });
         if (L.afterJudge({ verdict, tries, retries }) === 'resend-with-note') send(L.judgeNote(verdict.said));
-      }, waitMs);
+      };
+      setTimeout(judge1, waitMs);
     };
     // typed only once the program has drawn and gone quiet, so the words are shown back once
     const r0 = Date.now(); const ready = () => (w.buf && Date.now() - w.last > K.QUIET_MS) || !w.alive || Date.now() - r0 > K.READY_MAX_MS ? send() : setTimeout(ready, K.READY_POLL_MS);
