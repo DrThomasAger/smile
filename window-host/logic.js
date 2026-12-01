@@ -53,7 +53,10 @@ const withAck = (text, ack) => { const t = String(text ?? ''); return t.includes
 // first word. A program the log has not seen, or no model, waits K.ENTER_AFTER_MS. -1 is the words and Enter together.
 const programOf = cmd => String(cmd ?? '').trim().split(/\s+/)[0].replace(/^.*[\\/]/, '').replace(/\.(exe|cmd|bat)$/i, '').toLowerCase();
 const readsFirst = (cmd, list = K.AI_PROGRAMS) => (list || []).includes(programOf(cmd));
-const enterDelay = (model, cmd) => { const d = model && model.delays ? model.delays[programOf(cmd)] : undefined; return Number.isFinite(d) ? d : K.ENTER_AFTER_MS; };
+// With a length, the delay learned for the nearest logged length at or above it, and the longest when it is longer than all.
+const enterDelay = (model, cmd, chars) => { const p = programOf(cmd), by = model && model.byLength && model.byLength[p];
+  if (by && Number.isFinite(chars)) { const ls = Object.keys(by).map(Number).sort((a, b) => a - b); if (ls.length) { const at = ls.find(c => c >= chars) ?? ls[ls.length - 1], d = by[at]; if (Number.isFinite(d)) return d; } }
+  const d = model && model.delays ? model.delays[p] : undefined; return Number.isFinite(d) ? d : K.ENTER_AFTER_MS; };
 
 // The lines every CLI reads first, before the instruction, as one line, without the Smile tag line.
 const withFirst = (text, first) => { const f = oneLine(String(first ?? '').replace(/^\(: SMILE \(PROMPT SYSTEM\) SYNTAX :\)\s*/i, '')).replace(/\s+/g, ' ').trim(); return f ? `${f} ${text}` : String(text ?? ''); };

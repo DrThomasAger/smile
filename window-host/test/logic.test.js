@@ -135,6 +135,11 @@ each('H33 busyNow', [
 ], (tail, want) => eq((L.busyNow(tail) || {}).name || null, want));
 test('H35 recentText keeps only pieces since the time', () => { eq(L.recentText([{ t: 1, d: 'old esc to interrupt' }, { t: 5, d: 'jasmine' }], 3), 'jasmine'); eq(L.recentText(null, 0), ''); eq(L.recentText([{ t: 3, d: 'a' }], 3), 'a'); });
 test('H34 waitOn waits while busy, up to the cap', () => { eq(L.waitOn({ busy: { name: 'x' }, waitedMs: 0 }), true); eq(L.waitOn({ busy: { name: 'x' }, waitedMs: K.BUSY_MAX_MS }), false); eq(L.waitOn({ busy: null, waitedMs: 0 }), false); });
+test('H36 enterDelay reads the delay for the length sent', () => {
+  const m = { delays: { claude: 50 }, byLength: { claude: { 73: 0, 400: 25, 1200: 50 } } };
+  eq(L.enterDelay(m, 'claude', 10), 0); eq(L.enterDelay(m, 'claude', 73), 0); eq(L.enterDelay(m, 'claude', 74), 25); eq(L.enterDelay(m, 'claude', 1200), 50); eq(L.enterDelay(m, 'claude', 9999), 50);
+  eq(L.enterDelay(m, 'claude'), 50); eq(L.enterDelay(m, 'gemini', 10), K.ENTER_AFTER_MS); eq(L.enterDelay({ byLength: { claude: { 73: null } }, delays: { claude: 5 } }, 'claude', 10), 5);
+});
 test('H24 the worst inputs answer within 50 ms each', () => {
   const big = ('\x1b[31mA1 lotus\x1b[0m ').repeat(K.BUFFER / 18 | 0), crowd = Array.from({ length: 4444 }, (_, i) => ({ id: String(i), alive: i % 2 === 0, role: 'worker', cmd: 'bash', keep: i % 3 === 0 }));
   for (const [name, fn] of [['plain', () => L.plain(big)], ['followed', () => L.followed(big, 'A1', 'A1')], ['targets', () => L.targets(crowd, crowd.map(w => w.id))], ['workersFor', () => L.workersFor(crowd, crowd[0], crowd.map(w => w.id))],
