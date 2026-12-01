@@ -41,9 +41,10 @@ test('E9 clicking a window brings it to the front and highlights it', async () =
 });
 test('E10 resizing a window resizes its terminal', async () => {
   const w = await open(); const id = (await w.locator('.tt span').textContent()).match(/#(\d+)/)[1];
-  await w.evaluate(e => { e.style.width = '900px'; e.style.height = '500px'; });
-  await w.locator('.xterm-helper-textarea').focus(); await p.keyboard.type('tput cols\n');
-  await until(async () => +((await w.locator('.xterm-rows').textContent()).match(/tput cols\s*(\d+)/) || [])[1] > 100);
+  const cols = async () => { await w.locator('.xterm-helper-textarea').focus(); await p.keyboard.type('clear; tput cols\n'); let n; await until(async () => (n = +((await w.locator('.xterm-rows').textContent()).match(/tput cols\s*(\d+)/) || [])[1]) > 0); return n; };
+  await w.evaluate(e => { e.style.width = '400px'; e.style.height = '300px'; }); const small = await cols();
+  await w.evaluate(e => { e.style.width = '1100px'; e.style.height = '500px'; }); let big; await until(async () => (big = await cols()) > small);
+  assert.ok(big > small, small + ' then ' + big);
 });
 test('E11 the send button is disabled until an instruction is written', async () => {
   assert.ok(await p.isDisabled('#send')); await p.fill('#msg', 'lotus'); assert.ok(!(await p.isDisabled('#send')));
