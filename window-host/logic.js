@@ -115,7 +115,7 @@ const waitOn = ({ busy, waitedMs }) => !!busy && waitedMs < K.BUSY_MAX_MS;
 const screenAnswer = (tail, rules = K.SCREENS, lastAnswered = null) => { const s = plain(String(tail ?? '').slice(-K.SCREEN_TAIL)).replace(/\s+/g, '');
   const r = (rules || []).find(x => x.when.test(s)); return r && r.name !== lastAnswered ? r : null; };
 
-// The state of one window for whoever watches the Sangha, as plain data. w: { id, alive, keep, role, restarts, last }, last
+// The state of one window for any program or page that reads the Sangha state, as plain data. w: { id, alive, keep, role, restarts, last }, last
 // is when it last wrote, 0 for never. state is one of ended, starting, quiet, running.
 const healthOf = (w, now) => { const quietMs = w.last ? Math.max(0, now - w.last) : null;
   const state = !w.alive ? 'ended' : w.last === 0 || w.last == null ? 'starting' : quietMs >= K.STALE_MS ? 'quiet' : 'running';
