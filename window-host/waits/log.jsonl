@@ -270,3 +270,8 @@
 {"at":"2026-12-01T10:01:26.106Z","program":"claude","gap":50,"chars":400,"quietMs":315,"submitted":true,"ms":905}
 {"at":"2026-12-01T10:01:27.313Z","program":"claude","gap":100,"chars":400,"quietMs":306,"submitted":true,"ms":803}
 {"at":"2026-12-01T10:01:29.286Z","program":"claude","gap":200,"chars":400,"quietMs":312,"submitted":true,"ms":1509}
+{"at":"2026-12-01T10:02:10.187Z","program":"claude","gap":-1,"chars":1200,"quietMs":305,"submitted":false,"ms":40619}
+{"at":"2026-12-01T10:02:10.993Z","program":"claude","gap":0,"chars":1200,"quietMs":395,"submitted":true,"ms":804}
+{"at":"2026-12-01T10:02:12.085Z","program":"claude","gap":5,"chars":1200,"quietMs":309,"submitted":true,"ms":805}
+{"at":"2026-12-01T10:02:13.168Z","program":"claude","gap":10,"chars":1200,"quietMs":315,"submitted":true,"ms":806}
+{"at":"2026-12-01T10:02:14.420Z","program":"claude","gap":25,"chars":1200,"quietMs":315,"submitted":true,"ms":804}

@@ -41,7 +41,7 @@ test('E9 clicking a window brings it to the front and highlights it', async () =
 });
 test('E10 resizing a window resizes its terminal', async () => {
   const w = await open(); const id = (await w.locator('.tt span').textContent()).match(/#(\d+)/)[1];
-  const cols = async () => { await w.locator('.xterm-helper-textarea').focus(); await p.keyboard.type('clear; tput cols\n'); let n; await until(async () => (n = +((globalThis.__t = await w.locator('.xterm-rows').textContent()).match(/tput cols\s*(\d+)/) || [])[1]) > 0); return n; };
+  const cols = async () => { await w.locator('.xterm-helper-textarea').focus(); await p.keyboard.type('clear; echo COLS$(tput cols)END\n'); let n; await until(async () => (n = +((globalThis.__t = await w.locator('.xterm-rows').textContent()).match(/COLS(\d+)END/) || [])[1]) > 0); return n; };
   await w.evaluate(e => { e.style.width = '400px'; e.style.height = '300px'; }); const small = await cols().catch(e => { throw new Error('screen: ' + JSON.stringify(globalThis.__t).slice(-300)); });
   await w.evaluate(e => { e.style.width = '1100px'; e.style.height = '500px'; }); let big; await until(async () => (big = await cols()) > small);
   assert.ok(big > small, small + ' then ' + big);
