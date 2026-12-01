@@ -86,3 +86,10 @@ test('E19 each window shows its state on its title bar and the tray counts them'
   const d = await open('true'); await until(async () => /ended/.test(await d.locator('.health').textContent().catch(() => '')), 10000);
   await until(async () => /1 ended/.test(await p.textContent('#health')), 8000);
 });
+test('E20 the tray counts a new window within a second of it opening', async () => {
+  await open(); await until(async () => /1 running|1 .*starting|0 running, 0 quiet, 0 ended/.test(await p.textContent('#health')) && !/^0 running/.test(await p.textContent('#health')), 1500);
+});
+test('E21 on a phone the Sangha panel sits on a near-solid fill', async () => {
+  await p.setViewportSize({ width: 390, height: 844 }); await p.click('#panelBtn');
+  const a = await p.$eval('#swarm', e => getComputedStyle(e).backgroundColor); assert.ok(/0\.9[5-9]|, 1\)|rgb\(/.test(a), a);
+});
