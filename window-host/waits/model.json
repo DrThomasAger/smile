@@ -1,18 +1,47 @@
 {
- "trained": "2026-11-30T22:42:10.697Z",
- "rows": 240,
+ "trained": "2026-12-01T10:12:21.236Z",
+ "rows": 600,
  "validation": {
-  "f1": 1,
-  "precision": 1,
+  "f1": 0.9973890339425587,
+  "precision": 0.9947916666666666,
   "recall": 1,
-  "tp": 76,
-  "fp": 0,
+  "tp": 191,
+  "fp": 1,
   "fn": 0
  },
  "delays": {
-  "claude": 0,
+  "claude": 5,
   "bash": -1,
   "node": -1
+ },
+ "byLength": {
+  "claude": {
+   "21": 5,
+   "22": 5,
+   "73": 5,
+   "110": 5,
+   "200": 5,
+   "400": 5,
+   "1200": 5
+  },
+  "bash": {
+   "21": -1,
+   "22": -1,
+   "73": -1,
+   "110": -1,
+   "200": -1,
+   "400": -1,
+   "1200": -1
+  },
+  "node": {
+   "21": -1,
+   "22": -1,
+   "73": -1,
+   "110": -1,
+   "200": -1,
+   "400": -1,
+   "1200": -1
+  }
  },
  "tree": {
   "split": {
@@ -27,70 +56,20 @@
    "yes": {
     "leaf": true,
     "label": false,
-    "n": 7
+    "n": 18
    },
    "no": {
     "leaf": true,
     "label": true,
-    "n": 14
+    "n": 34
    },
-   "n": 21
+   "n": 52
   },
   "no": {
    "leaf": true,
    "label": true,
-   "n": 140
+   "n": 349
   },
-  "n": 161
- },
- "resend": {
-  "trained": "2026-11-30T22:42:10.736Z",
-  "validation": {
-   "f1": 0.9989785495403473,
-   "precision": 0.9979591836734694,
-   "recall": 1,
-   "tp": 489,
-   "fp": 1,
-   "fn": 0
-  },
-  "waits": {
-   "claude": 2000,
-   "bash": 500,
-   "node": 500
-  },
-  "slowest": {
-   "claude": 1661,
-   "bash": 51,
-   "node": 51
-  },
-  "tree": {
-   "split": {
-    "f": "wait",
-    "le": 750
-   },
-   "yes": {
-    "split": {
-     "f": "program",
-     "eq": "claude"
-    },
-    "yes": {
-     "leaf": true,
-     "label": false,
-     "n": 94
-    },
-    "no": {
-     "leaf": true,
-     "label": true,
-     "n": 213
-    },
-    "n": 307
-   },
-   "no": {
-    "leaf": true,
-    "label": true,
-    "n": 767
-   },
-   "n": 1074
-  }
+  "n": 401
  }
 }
