@@ -128,6 +128,13 @@ test('H31 enterDelay uses the model for a known program and K.ENTER_AFTER_MS oth
   eq(L.enterDelay(null, 'claude'), K.ENTER_AFTER_MS); eq(L.enterDelay({ delays: { claude: null } }, 'claude'), K.ENTER_AFTER_MS);
 });
 test('H32 readsFirst is true for AI programs and false for shells', () => { eq(L.readsFirst('claude -p'), true); eq(L.readsFirst('C:\\x\\gemini.cmd'), true); eq(L.readsFirst('bash'), false); eq(L.readsFirst('node'), false); eq(L.readsFirst('bash', ['bash']), true); eq(L.readsFirst(null), false); });
+each('H33 busyNow', [
+  ['Claude Code while working', '✻ Fermenting… (4s · ↓29 tokens · esc to interrupt)', 'Claude Code is working'], ['the timer alone', 'Churning… (12s · ↑ 1.2k tokens)', 'Claude Code is working'],
+  ['Claude Code done, its prompt box', 'JASMINE1111\n❯ \n? for shortcuts', null], ['a shell prompt', 'bash-5.2# ', null], ['nil', null, null],
+  ['an old busy line far above the end is not now', 'esc to interrupt' + ' '.repeat(10) + 'x'.repeat(K.BUSY_TAIL), null],
+], (tail, want) => eq((L.busyNow(tail) || {}).name || null, want));
+test('H35 recentText keeps only pieces since the time', () => { eq(L.recentText([{ t: 1, d: 'old esc to interrupt' }, { t: 5, d: 'jasmine' }], 3), 'jasmine'); eq(L.recentText(null, 0), ''); eq(L.recentText([{ t: 3, d: 'a' }], 3), 'a'); });
+test('H34 waitOn waits while busy, up to the cap', () => { eq(L.waitOn({ busy: { name: 'x' }, waitedMs: 0 }), true); eq(L.waitOn({ busy: { name: 'x' }, waitedMs: K.BUSY_MAX_MS }), false); eq(L.waitOn({ busy: null, waitedMs: 0 }), false); });
 test('H24 the worst inputs answer within 50 ms each', () => {
   const big = ('\x1b[31mA1 lotus\x1b[0m ').repeat(K.BUFFER / 18 | 0), crowd = Array.from({ length: 4444 }, (_, i) => ({ id: String(i), alive: i % 2 === 0, role: 'worker', cmd: 'bash', keep: i % 3 === 0 }));
   for (const [name, fn] of [['plain', () => L.plain(big)], ['followed', () => L.followed(big, 'A1', 'A1')], ['targets', () => L.targets(crowd, crowd.map(w => w.id))], ['workersFor', () => L.workersFor(crowd, crowd[0], crowd.map(w => w.id))],
