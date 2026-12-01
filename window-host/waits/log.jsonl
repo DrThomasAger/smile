@@ -275,3 +275,6 @@
 {"at":"2026-12-01T10:02:12.085Z","program":"claude","gap":5,"chars":1200,"quietMs":309,"submitted":true,"ms":805}
 {"at":"2026-12-01T10:02:13.168Z","program":"claude","gap":10,"chars":1200,"quietMs":315,"submitted":true,"ms":806}
 {"at":"2026-12-01T10:02:14.420Z","program":"claude","gap":25,"chars":1200,"quietMs":315,"submitted":true,"ms":804}
+{"at":"2026-12-01T10:02:15.757Z","program":"claude","gap":50,"chars":1200,"quietMs":312,"submitted":true,"ms":804}
+{"at":"2026-12-01T10:02:17.164Z","program":"claude","gap":100,"chars":1200,"quietMs":318,"submitted":true,"ms":804}
+{"at":"2026-12-01T10:02:18.401Z","program":"claude","gap":200,"chars":1200,"quietMs":302,"submitted":true,"ms":754}
