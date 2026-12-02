@@ -76,7 +76,8 @@ function swarm({ ids, text, retries = K.RETRIES, waitMs = K.WAIT_MS, values, ins
       // The words and the Enter are written apart. Written together, Claude Code took them as one paste and kept the
       // Enter as a line inside its box, so nothing was submitted. Found with a real Claude Code window.
       // first.smile goes before the instruction for every AI the host runs, so each reads it first
-      const gap = L.enterDelay(readModel(), w.cmd), words = L.oneLine((L.readsFirst(w.cmd, FIRST_FOR) ? L.withFirst(typed, first) : typed) + (note || ''));
+      const words = L.oneLine((L.readsFirst(w.cmd, FIRST_FOR) ? L.withFirst(typed, first) : typed) + (note || ''));
+      const gap = L.enterDelay(readModel(), w.cmd, words.length);
       if (gap < 0) w.term.write(words + '\r'); else { w.term.write(words); setTimeout(() => { if (w.alive) w.term.write('\r'); }, gap); }
       log({ kind: 'prompt', job, id: w.id, tries, text: words, enterGap: gap });
       const sentAt = Date.now();
