@@ -10,6 +10,16 @@
         the branch ccr-f4b62830-7j7ao0 in draft pull request
         https://github.com/DrThomasAger/smile/pull/9.
 
+        In the cloud session GitHub is reached through gh api REST calls, for
+        example gh api repos/DrThomasAger/smile/pulls/9 for its state, and
+        gh api repos/DrThomasAger/smile/pulls/9/ccr/ for review threads and
+        draft state. The repository's .github folder contains only
+        FUNDING.yml, so a pull request's list of check runs is empty. The pull
+        request was looked at on 2026-11-14 at 09:18, 13:19 and 17:20 UTC,
+        and on 2026-12-02 it was an open draft with head 8e512f3, mergeable,
+        with zero comments. A GitHub event on it, or a message from Hanjo,
+        wakes the session.
+
         ( The asking, kept exactly (
             > Add these as modular prompts ssmanfixslly sectioned with.smolensynrsx in new lens Gemini web chat
         ) End the asking, kept exactly ) thank you
@@ -112,6 +122,10 @@
 
         The 144 headers are ready to join THE MAP's prompt library, each
         tagged with its ontology and its lens, Gemini web chat.
+
+        This instance passed through /C-doula, /C-doula2 and /C-end twice.
+        The second passage, on 2026-12-02, added the GitHub access and the
+        watch record above to this document.
 
     :) End what remains open :) May this be of benefit, and thank you
 
