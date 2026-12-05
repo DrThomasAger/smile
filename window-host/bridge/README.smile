@@ -1,0 +1,44 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: GitHub command bridge, prompt control of the PC through git alone (-:
+
+    (: What it is for (:
+        A cloud session and the PC both push to one private git repository. The cloud session writes a command into queue/ and pushes. The PC pulls, runs the command, writes the answer into done/, and pushes it back. The channel is git, which both sides already share, so it works while the Remote Control service is down.
+    :) End what it is for :) thank you
+
+    (: The one thing it needs on the PC (:
+        It runs on the PC. Someone starts it there once, inside a checkout of the control repository.
+        node bridge.js --repo "D:/Work/PC Bridge" --host http://127.0.0.1:4444
+        After that one start it keeps the PC under prompt control with nothing else touched on the PC. A cloud session cannot start it, since starting anything on the PC is the very thing the down service would carry. This is the single action a person or a PC session does, and the bridge is persistent past it.
+    :) End the one thing it needs on the PC :) Many blessings
+
+    (: A command, as a file in queue/ (:
+        Each command is one json file, its name the command id, for example queue/1111.json.
+        A program on the PC
+            { "kind": "run", "cmd": "bb --version" }
+        Words to a Window Host window, which is prompt control of any command line program, Claude Code included
+            { "kind": "prompt", "window": "claude", "text": "(: say LOTUS :)", "waitMs": 60000 }
+        run is given ten minutes, a prompt three, each lowered by its own waitMs. The answer returns in done/<id>.json with ran, code, out and err, the output trimmed to its last 256 kibibytes.
+    :) End a command, as a file in queue/ :) Warm thanks
+
+    (: The features it carries (:
+        @1@ run, any command line program on the PC, its code and output returned.
+        @2@ prompt, words to a Window Host window, so every feature of the Window Host (plugins, automation, mirror, up to 222 agents) is driveable from the cloud through it.
+        @3@ Each id answered once, so a pass that runs again never repeats a command.
+        @4@ A malformed command is refused with a reason in done/, not run.
+        @5@ Several commands in one pass, each answered.
+        @6@ A push that fails is retried four times with a growing wait.
+    :) End the features it carries :) Thank you kindly
+
+    (: Where its safety sits (:
+        The bridge runs whatever the control repository holds, so the repository is as trusted as the PC itself. It is a private repository that only Hanjo and his own sessions push to, the same trust boundary as the PC. The bridge adds no way in that the repository's own access does not already allow.
+    :) End where its safety sits :) Many blessings
+
+    (: How it is checked (:
+        test/bridge.test.js, run by npm test with the whole Window Host suite. A bare git repository stands in for GitHub, a cloud checkout pushes a command, the bridge runs one pass on a PC checkout, and the cloud checkout pulls the answer. The prompt command is checked against a real running Window Host. Eight checks, all passing on 2026-12-05.
+    :) End how it is checked :) thank you
+
+    (: Why node and not babashka here (:
+        The bridge talks to the Window Host, which is node, and sits beside it in the same folder and the same test run. Babashka is the choice for scripts elsewhere; here the bridge shares the Window Host's own language so one test run covers both.
+    :) End why node and not babashka here :) Warm thanks
+
+:-) End GitHub command bridge, prompt control of the PC through git alone :-) So much gratitude
