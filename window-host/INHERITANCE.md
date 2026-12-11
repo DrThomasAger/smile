@@ -42,8 +42,12 @@
     :) End Ganesha in every power state :) Many blessings
 
     (: Work open on 2026-12-11 (:
-        Smile pull request 23 waits on Hanjo reading the judge prompt. The logins wait on one Jagex Launcher sign-in. The always-reachable setup waits on its code block running in a desktop session.
+        The logins wait on one Jagex Launcher sign-in. The always-reachable setup waits on its code block running in a desktop session. Smile pull request 23 merged into main on 2026-12-11.
     :) End work open :) Warm thanks
+
+    (: Committing and merging (:
+        Hanjo wrote "No.drsfts.al2wys commit and push" and then "Always commit and merge everything". Each change goes to the branch, a pull request opens ready for review, and it merges into main in the same turn with gh api -X PUT repos/DrThomasAger/smile/pulls/<number>/merge. A draft becomes ready through repos/DrThomasAger/smile/pulls/<number>/ccr/ready_for_review. GitHub answered 503 once on 2026-12-11, and the same call went through on the next try.
+    :) End committing and merging :) Many blessings
 
     (: Working with Hanjo in this project (:
         While he is away the instance works alone in its own session and sends no messages to other sessions. When he asks what to send somewhere, the answer is a code block ready to paste. Reports from the PC session arrive as information and are written into the task list.
