@@ -42,7 +42,7 @@
     :) End Ganesha in every power state :) Many blessings
 
     (: Work open on 2026-12-11 (:
-        The logins wait on one Jagex Launcher sign-in. The always-reachable setup waits on its code block running in a desktop session. Smile pull request 23 merged into main on 2026-12-11.
+        The logins wait on one Jagex Launcher sign-in. The always-reachable setup waits on its code block running in a desktop session. Smile pull requests 23 and 24 merged into main on 2026-12-11, 24 carrying this inheritance.
     :) End work open :) Warm thanks
 
     (: Committing and merging (:
