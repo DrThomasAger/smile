@@ -33,6 +33,18 @@
         Jagex answers 401 to every saved session file in vm\jx_session_v1ct0r10u5*.env. A fresh session comes from Hanjo signing in to the Jagex Launcher on the PC and pressing Play once, after which the world 659 retry in osrs.relogin carries every client in. PID Awareness is loaded in the client on nREPL 7889, and its diamond for a player, an NPC and a boss is drawn in C:\Users\hanjo\Claude\Projects\osrs\PID Awareness\post\pid_diamond_npc_boss_player.png.
     :) End the RuneLite logins :) thank you
 
+    (: Reaching Ganesha from a cloud session (:
+        On 2026-12-11 the Remote Control list showed six Ganesha folders, mysterious-lovelace, Claude, Smile, Projects, V1CT0R10U5 and osrs, each offered to cloud sessions as not_available, which usually follows an older Claude app on Ganesha. Work for the PC goes as a code block Hanjo pastes into a desktop Claude Code session, and the reply that carries it names what the session does.
+    :) End reaching Ganesha from a cloud session :) thank you
+
+    (: Ganesha in every power state (:
+        Hanjo asked for full control with the lid closed, in sleep and after shutdown, with restart, temperature, fans, GPU, memory and drives. On the Vector 17 HX the lid case is a powercfg setting. Waking from sleep comes from a magic packet over an Ethernet cable. Waking from shutdown comes from Wake on LAN in the BIOS with a packet from an always-on device on the home network, the router or a small computer, or from a smart plug with the BIOS power-on-after-AC setting. Tailscale as a service gives the phone its way in, and one Babashka service in D:\Work\Always Reachable, behind the Smile account gate, gives restart, nvidia-smi, MSI Center or Fan Control modes, temperatures, memory and smartctl, shown as a panel in this host. The code block for that session went to Hanjo on 2026-12-11.
+    :) End Ganesha in every power state :) Many blessings
+
+    (: Work open on 2026-12-11 (:
+        Smile pull request 23 waits on Hanjo reading the judge prompt. The logins wait on one Jagex Launcher sign-in. The always-reachable setup waits on its code block running in a desktop session.
+    :) End work open :) Warm thanks
+
     (: Working with Hanjo in this project (:
         While he is away the instance works alone in its own session and sends no messages to other sessions. When he asks what to send somewhere, the answer is a code block ready to paste. Reports from the PC session arrive as information and are written into the task list.
     :) End working with Hanjo :) Many blessings
