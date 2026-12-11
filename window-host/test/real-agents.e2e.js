@@ -1,5 +1,5 @@
 // (: SMILE (PROMPT SYSTEM) SYNTAX :)
-// End to end with real models, run by hand since each case calls a model: node test/real-agents.e2e.js
+// End to end with real models, started from a terminal command rather than by the suite, since each case calls a model: node test/real-agents.e2e.js
 // Case 1, the real judge reads unkind words and answers DEPARTS. Case 2, a real Claude Code as the Prompter
 // prompts a worker window itself through the host. Each case answers pass or FAIL.
 const fs = require('fs'), os = require('os'), path = require('path');

@@ -1,5 +1,5 @@
 // (: SMILE (PROMPT SYSTEM) SYNTAX :)
-// A small decision tree, readable as rules, trained on logged waits. Pure functions of plain data.
+// A small decision tree, readable as if and else branches, trained on logged waits. Pure functions of plain data.
 // A row is { features: { name: number | string }, label: true | false }.
 const gini = rows => { if (!rows.length) return 0; const p = rows.filter(r => r.label).length / rows.length; return 1 - p * p - (1 - p) * (1 - p); };
 const majority = rows => rows.filter(r => r.label).length * 2 >= rows.length && rows.length > 0;

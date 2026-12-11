@@ -4,7 +4,7 @@
         Any command line program, Claude Code included, opens as a draggable, resizable window in the Smile client, each with its own pseudo terminal.
         The Prompt to Sangha panel sets the network communication structure, writing style, roles, tools and sworn values, and sends one Smile prompt to every ticked window.
         Each prompt can carry a screenshot of the whole interface, saved under data/shots.
-        Each window must reply with SMILE-ACK. A window whose output lacks it within twenty seconds receives the instruction again, up to two more times. Every spawn, prompt, followed and not-followed result goes to data/swarm-ledger.jsonl.
+        Each window replies with SMILE-ACK. A window whose output lacks it within twenty seconds receives the instruction again, up to two more times. Every spawn, prompt, followed and not-followed result goes to data/swarm-ledger.jsonl.
         You prompt the Prompter window, a Claude Code that talks like you, and it prompts the other windows itself through the host, so you are never prompting each agent one by one.
         A window opened with restart when it ends is a worker loop, such as the same agility course run over and over. It needs no agent, and the host restarts it each time it ends. Agents only watch it and improve it.
         Kept windows and the Prompter are written to data/windows.json and opened again whenever the host starts, so the layers keep going after the main process goes down.

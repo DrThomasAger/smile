@@ -53,7 +53,10 @@ const withAck = (text, ack) => { const t = String(text ?? ''); return t.includes
 // first word. A program the log has not seen, or no model, waits K.ENTER_AFTER_MS. -1 is the words and Enter together.
 const programOf = cmd => String(cmd ?? '').trim().split(/\s+/)[0].replace(/^.*[\\/]/, '').replace(/\.(exe|cmd|bat)$/i, '').toLowerCase();
 const readsFirst = (cmd, list = K.AI_PROGRAMS) => (list || []).includes(programOf(cmd));
-const enterDelay = (model, cmd) => { const d = model && model.delays ? model.delays[programOf(cmd)] : undefined; return Number.isFinite(d) ? d : K.ENTER_AFTER_MS; };
+// With a length, the delay learned for the nearest logged length at or above it, and the longest when it is longer than all.
+const enterDelay = (model, cmd, chars) => { const p = programOf(cmd), by = model && model.byLength && model.byLength[p];
+  if (by && Number.isFinite(chars)) { const ls = Object.keys(by).map(Number).sort((a, b) => a - b); if (ls.length) { const at = ls.find(c => c >= chars) ?? ls[ls.length - 1], d = by[at]; if (Number.isFinite(d)) return d; } }
+  const d = model && model.delays ? model.delays[p] : undefined; return Number.isFinite(d) ? d : K.ENTER_AFTER_MS; };
 
 // The lines every CLI reads first, before the instruction, as one line, without the Smile tag line.
 const withFirst = (text, first) => { const f = oneLine(String(first ?? '').replace(/^\(: SMILE \(PROMPT SYSTEM\) SYNTAX :\)\s*/i, '')).replace(/\s+/g, ' ').trim(); return f ? `${f} ${text}` : String(text ?? ''); };
@@ -102,17 +105,17 @@ const keepTail = (buf, more) => (String(buf ?? '') + more).slice(-K.BUFFER);
 
 // The output written since a time, from timed pieces { t, d }, as one string.
 const recentText = (pieces, since) => (pieces || []).filter(p => p.t >= since).map(p => p.d).join('');
-// The busy rule showing in a window's recent output, or null.
+// The busy pattern showing in a window's recent output, or null.
 const busyNow = (tail, rules = K.BUSY) => { const s = plain(String(tail ?? '').slice(-K.BUSY_TAIL)).replace(/\s+/g, ''); return (rules || []).find(r => r.when.test(s)) || null; };
 // After waitMs, whether to wait on: the window is busy and has not waited past the cap.
 const waitOn = ({ busy, waitedMs }) => !!busy && waitedMs < K.BUSY_MAX_MS;
 
-// The first row of rules whose screen is showing, or null. tail is the end of a window's output. A rule is skipped
+// The first row of screen answers whose screen is showing, or null. tail is the end of a window's output. A row is skipped
 // when it was the last one answered and nothing new has been written since, so one screen is answered once.
 const screenAnswer = (tail, rules = K.SCREENS, lastAnswered = null) => { const s = plain(String(tail ?? '').slice(-K.SCREEN_TAIL)).replace(/\s+/g, '');
   const r = (rules || []).find(x => x.when.test(s)); return r && r.name !== lastAnswered ? r : null; };
 
-// The state of one window for whoever watches the Sangha, as plain data. w: { id, alive, keep, role, restarts, last }, last
+// The state of one window for any program or page that reads the Sangha state, as plain data. w: { id, alive, keep, role, restarts, last }, last
 // is when it last wrote, 0 for never. state is one of ended, starting, quiet, running.
 const healthOf = (w, now) => { const quietMs = w.last ? Math.max(0, now - w.last) : null;
   const state = !w.alive ? 'ended' : w.last === 0 || w.last == null ? 'starting' : quietMs >= K.STALE_MS ? 'quiet' : 'running';
