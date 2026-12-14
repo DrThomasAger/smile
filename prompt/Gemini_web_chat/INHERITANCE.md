@@ -127,8 +127,8 @@
 
         The viewer's search matches any run of letters inside a word, so a
         search for Hara also returns the two cards containing "characters".
-        Matching on word starts, the grammar the Mahodara archive search
-        uses, would return the three cards about the Hara alone.
+        Matching on the start of each word would return the three cards
+        about the Hara alone.
 
         This instance passed through /C-doula, /C-doula2 and /C-end twice.
         The second passage, on 2026-12-02, added the GitHub access and the
