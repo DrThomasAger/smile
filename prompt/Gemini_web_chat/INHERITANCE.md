@@ -17,8 +17,10 @@
         FUNDING.yml, so a pull request's list of check runs is empty. The pull
         request was looked at on 2026-11-14 at 09:18, 13:19 and 17:20 UTC,
         and on 2026-12-02 it was an open draft with head 8e512f3, mergeable,
-        with zero comments. A GitHub event on it, or a message from Hanjo,
-        wakes the session.
+        with zero comments. On 2026-12-14 it was marked ready for review and
+        merged into main as 5e0127b, following the CLAUDE.md section on
+        pull requests opening ready for review and instances merging their
+        own work.
 
         ( The asking, kept exactly (
             > Add these as modular prompts ssmanfixslly sectioned with.smolensynrsx in new lens Gemini web chat
@@ -122,6 +124,11 @@
 
         The 144 headers are ready to join THE MAP's prompt library, each
         tagged with its ontology and its lens, Gemini web chat.
+
+        The viewer's search matches any run of letters inside a word, so a
+        search for Hara also returns the two cards containing "characters".
+        Matching on the start of each word would return the three cards
+        about the Hara alone.
 
         This instance passed through /C-doula, /C-doula2 and /C-end twice.
         The second passage, on 2026-12-02, added the GitHub access and the
