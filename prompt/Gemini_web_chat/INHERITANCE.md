@@ -69,11 +69,15 @@
 
     (: Building the lens again (:
 
-        From this folder, run python3 tools/gen.py tools/source.tsv . to
-        rewrite module/ and composition/, then echo | node COPY.js, then copy
+        From this folder, run bb tools/gen.clj tools/source.tsv . to rewrite
+        module/ and composition/, then echo | node COPY.js, then copy
         composition/gemini_web_chat_lens.txt to COMPILED_OUTPUT.txt.
-        gen.py replaces only module/ and composition/, so tools/, viewer/ and
-        these documents remain as they are.
+        gen.clj replaces only module/ and composition/, so tools/, viewer/,
+        tests/ and these documents remain as they are. On 2026-12-14 gen.clj
+        and page.clj replaced the earlier Python scripts after both wrote
+        every file byte for byte the same as the Python versions. In the
+        cloud container babashka was run from a release download of
+        babashka 1.12.196 for linux amd64 kept in the session scratchpad.
 
         The echo feeds COPY.js an empty line, because COPY.js pauses to offer
         a "fix" whenever it has suggestions. COPY.js compiles only the .smile
@@ -94,25 +98,28 @@
 
     (: The viewer (:
 
-        tools/page.py takes the lens folder and an output file and writes a
-        single page reader with the ten compositions, a card per module
-        showing its faces, and a search box that narrows the cards. The page
-        and its PDF are in viewer/. The PDF was printed with Playwright's
-        chromium at A4, each composition beginning on a new page. Hanjo asked
-        to see the lens as a website or PDF, and these were sent to him on
-        2026-11-14.
+        bb tools/page.clj . "viewer/Gemini Web Chat Lens.html" fills
+        tools/viewer-template.html with the ten compositions and a card per
+        module showing its faces. The page and its PDF are in viewer/. The
+        PDF is printed with Playwright's chromium at A4 after the search box
+        is emptied, since the print style hides the search box and a fill
+        on a hidden box waits forever. Hanjo asked to see the lens as a
+        website or PDF, and these were sent to him on 2026-11-14.
+
+        The search matches each typed word against the start of the words
+        on a card, so Hara finds the two cards about the Hara, and char finds
+        the four cards with character in them. The counts were checked
+        against a direct count over the module files. tests/search-test.js
+        runs nine searches with their expected counts, and under xvfb-run
+        it runs in a headed chromium, with all nine passing on 2026-12-14.
 
     :) End the viewer :) So much appreciation
 
     (: What remains open (:
 
-        The scripts in tools/ are Python because the cloud session's auto
-        mode declined the babashka installer. On his Windows machine, where
-        babashka is installed, gen.py and page.py can become babashka scripts
-        using babashka.fs, which is how his projects prefer to script.
-
-        smile lint, through C:\Users\hanjo\bin\smile.cmd, lives on his
-        Windows machine and has yet to run over this folder. The modules
+        The Smile linter, run as bb lint "<file>" from
+        D:\Claude\Projects\smile\Smile for VS Code, lives on his Windows
+        machine and has yet to run over this folder. The modules
         follow its conventions by hand, four spaces per depth, a footer
         reading End and its header's name, a header beginning with a face.
 
@@ -124,11 +131,6 @@
 
         The 144 headers are ready to join THE MAP's prompt library, each
         tagged with its ontology and its lens, Gemini web chat.
-
-        The viewer's search matches any run of letters inside a word, so a
-        search for Hara also returns the two cards containing "characters".
-        Matching on the start of each word would return the three cards
-        about the Hara alone.
 
         This instance passed through /C-doula, /C-doula2 and /C-end twice.
         The second passage, on 2026-12-02, added the GitHub access and the

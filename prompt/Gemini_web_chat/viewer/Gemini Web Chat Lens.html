@@ -35,7 +35,8 @@ mark{background:#f4d9a8;color:inherit;border-radius:3px}
 </div><script>
 const q=document.getElementById('q'),n=document.getElementById('n'),arts=[...document.querySelectorAll('article')];
 q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let k=0;
-arts.forEach(a=>{const hit=!v||a.textContent.toLowerCase().includes(v);a.style.display=hit?'':'none';if(hit)k++});
+const qs=v?v.split(/\s+/).filter(Boolean):[];
+arts.forEach(a=>{const ws=a.textContent.toLowerCase().split(/[^\p{L}\p{N}]+/u);const hit=qs.every(q=>ws.some(w=>w.startsWith(q)));a.style.display=hit?'':'none';if(hit)k++});
 document.querySelectorAll('section').forEach(s=>{s.style.display=[...s.querySelectorAll('article')].some(a=>a.style.display!=='none')?'':'none'});
 n.textContent=v?k+' of 144 modules':'144 modules'});
 </script></body></html>
