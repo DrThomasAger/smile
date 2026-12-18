@@ -1,0 +1,57 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+
+(-: Inheritance of OSRS MIDI tracks (-:
+
+    ( How this file grows (
+        Each section carries one finding reached through exploration,
+        written as what is, four spaces per depth, with a footer that
+        reads End followed by its header's name and a gratitude. Dates
+        live in the entry record at the foot. README.smile describes
+        what the splitter writes and where each format goes.
+    ) End how this file grows ) thank you
+
+    ( Where the MIDIs are (
+        Hanjo downloaded the OSRS MIDIs onto Ganesha, into the osrs
+        folder on D. On 2026-12-14 Ganesha offered six Remote Control
+        folders and all six read not_available to cloud sessions, so the
+        splitter has been run on two generated songs and waits for its
+        first run over the real collection in a session on Ganesha. That
+        session runs split.cmd with the MIDI folder and a midi-tracks
+        folder beside it, then commits index.json so cloud sessions can
+        read which songs split and how many parts each carries.
+    ) End where the MIDIs are ) Many blessings
+
+    ( A part is a track and a channel together (
+        OSRS songs often arrive as a single track with every instrument
+        on its own MIDI channel. Grouping notes by track and channel
+        together brings each instrument out as its own part in both
+        kinds of file. The generated song Sea Shanty 2, one track with a
+        harmonica on channel 1 and a harp on channel 3, came out as two
+        parts.
+    ) End a part is a track and a channel together ) Warm thanks
+
+    ( What each format keeps (
+        The part MIDI files and song.json keep every note at its exact
+        tick. The ABC files keep the top note of each onset on a
+        sixteenth-note grid, in 4/4 and C, with the song's first tempo,
+        a melody line a language model reads at a glance. A part on
+        channel 10 is named Drums and its ABC is a rhythm line only.
+    ) End what each format keeps ) Thank you kindly
+
+    ( Running Clojure in a cloud container (
+        Babashka lacks javax.sound.midi, so the splitter runs on the
+        full JDK through clojure.main with three jars from Maven
+        Central, clojure 1.12.0, spec.alpha 0.5.238 and core.specs.alpha
+        0.4.74. In the cloud container they were fetched into ~/.m2c and
+        joined with colons on the classpath. split.cmd fetches the same
+        three beside itself on Windows and joins them with semicolons.
+    ) End running Clojure in a cloud container ) So much gratitude
+
+    ( Entry record (
+        2026-12-14, a cloud session built the splitter after Hanjo asked
+        for every OSRS MIDI broken into tracks in formats any music
+        editor and any AI reads, and opened pull request 26 on
+        DrThomasAger/smile.
+    ) End entry record ) Thank you, truly
+
+:-) End inheritance of OSRS MIDI tracks :-) Many blessings
