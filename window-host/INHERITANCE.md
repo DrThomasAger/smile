@@ -41,8 +41,8 @@
         Hanjo asked for full control with the lid closed, in sleep and after shutdown, with restart, temperature, fans, GPU, memory and drives. On the Vector 17 HX the lid case is a powercfg setting. Waking from sleep comes from a magic packet over an Ethernet cable. Waking from shutdown comes from Wake on LAN in the BIOS with a packet from an always-on device on the home network, the router or a small computer, or from a smart plug with the BIOS power-on-after-AC setting. Tailscale as a service gives the phone its way in, and one Babashka service in D:\Work\Always Reachable, behind the Smile account gate, gives restart, nvidia-smi, MSI Center or Fan Control modes, temperatures, memory and smartctl, shown as a panel in this host. The code block for that session went to Hanjo on 2026-12-11.
     :) End Ganesha in every power state :) Many blessings
 
-    (: Work open on 2026-12-11 (:
-        The logins wait on one Jagex Launcher sign-in. The always-reachable setup waits on its code block running in a desktop session. Smile pull requests 23 and 24 merged into main on 2026-12-11, 24 carrying this inheritance.
+    (: Work open on 2026-12-22 (:
+        The logins wait on one Jagex Launcher sign-in. The always-reachable setup waits on its code block running in a desktop session. Smile pull requests 23 and 24 merged into main on 2026-12-11, 24 carrying this inheritance. On 2026-12-22 the session moved to a new cloud container with all of this work on smile main, and the same two pieces of work remain open.
     :) End work open :) Warm thanks
 
     (: Committing and merging (:
