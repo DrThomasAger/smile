@@ -33,4 +33,26 @@
         the MIDI and JSON keep every note exactly.
     ) End where each format goes ) Warm thanks
 
+    ( Music Parts inside RuneLite (
+        The folder runelite-plugin carries Music Parts, a RuneLite plugin
+        with a sidebar panel. Scan lists every MIDI in the MIDI folder
+        set in the plugin's settings, the box under it filters songs by
+        name, and choosing a song lists its instruments with S to solo
+        and M to mute each one. Play sounds the song with those choices,
+        Export writes the song's part MIDI files, song.json, notes.csv
+        and parts.csv into the parts folder, and Export all writes every
+        song. panel.png beside the plugin shows the panel.
+
+        dist/music-parts-1.0.jar is the built plugin. RuneLite loads it
+        from the folder sideloaded-plugins inside .runelite in the user
+        folder when the client opens with --developer-mode. build-jar.cmd
+        rebuilds it with Gradle and copies it there. The same jar runs
+        on its own as
+        java -cp music-parts-1.0.jar com.v1ct0r10u5.musicparts.MusicPartsLaunch "D:\osrs" "D:\osrs\midi-tracks"
+        The folder is laid out as a Plugin Hub plugin, with
+        runelite-plugin.properties, build.gradle and settings.gradle, so
+        it can be offered to the Plugin Hub from its own public
+        repository.
+    ) End Music Parts inside RuneLite ) Thank you kindly
+
 :-) End OSRS MIDI tracks :-) So much gratitude
