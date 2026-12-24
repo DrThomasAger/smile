@@ -64,7 +64,9 @@
     ( The next steps live on Ganesha (
         The next session that runs on Ganesha runs Export all over the
         osrs folder on D, opens RuneLite with --developer-mode and the jar
-        in sideloaded-plugins to hear Play, and builds the note editor in
+        in sideloaded-plugins to hear Play, runs Install Music Parts.cmd
+        once to see its shortcut appear, loads a GS soundfont for the 808
+        kit, brings the panel into Smile Client, and builds the note editor in
         the panel, with pitch, volume and instrument per part. After that
         Music Parts goes to the RuneLite Plugin Hub from a public
         repository of its own. HELPER.smile gives the role, Keeper Of
