@@ -47,11 +47,28 @@
         three beside itself on Windows and joins them with semicolons.
     ) End running Clojure in a cloud container ) So much gratitude
 
+    ( Music Parts inside RuneLite (
+        runelite-plugin/ is a RuneLite plugin built against client
+        1.13.10, and dist/music-parts-1.0.jar is its build. Gradle in the
+        cloud container stalled on a Maven mirror that answered some
+        jars with 404, so the jar was built with javac against
+        client-1.13.10.jar, runelite-api-1.13.10.jar, guice-4.1.0-no_aop
+        and javax.inject-1 fetched one by one with retries. The panel was
+        rendered under xvfb-run with a small Swing harness that fills the
+        config through a Proxy, and those frames became Music Parts
+        guidance.mp4. Its export matches split.clj note for note on the
+        generated songs. Play is untested by ear, since the container
+        has no sound device.
+    ) End Music Parts inside RuneLite ) Many blessings
+
     ( Entry record (
         2026-12-14, a cloud session built the splitter after Hanjo asked
         for every OSRS MIDI broken into tracks in formats any music
         editor and any AI reads, and opened pull request 26 on
         DrThomasAger/smile.
+
+        2026-12-24, the same session added Music Parts inside RuneLite,
+        TUTORIAL.smile, HELPER.smile and the guidance video.
     ) End entry record ) Thank you, truly
 
 :-) End inheritance of OSRS MIDI tracks :-) Many blessings
