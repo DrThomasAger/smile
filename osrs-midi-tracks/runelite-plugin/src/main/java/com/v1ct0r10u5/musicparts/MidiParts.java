@@ -118,20 +118,28 @@ public final class MidiParts
 	}
 
 	/** One sequence holding every part as its own track, so a sequencer can solo or mute each. */
-	public Sequence playable() throws InvalidMidiDataException
+	public Sequence playable() throws InvalidMidiDataException { return playable(false); }
+
+	/** 808 sets the drum channel to the TR-808 kit (program 25) and every bass part to Synth Bass 2 (program 39). */
+	static int program808(Part p) { return p.channel == 9 ? 25 : (p.program >= 32 && p.program <= 39 ? 39 : p.program); }
+
+	public Sequence playable(boolean eightOhEight) throws InvalidMidiDataException
 	{
 		Sequence s = new Sequence(source.getDivisionType(), source.getResolution());
-		for (Part p : parts) fill(s.createTrack(), p);
+		for (Part p : parts) fill(s.createTrack(), p, eightOhEight);
 		Track c = s.createTrack();
 		for (MidiEvent e : conductor) c.add(new MidiEvent(e.getMessage(), e.getTick()));
 		return s;
 	}
 
-	private void fill(Track tr, Part p) throws InvalidMidiDataException
+	private void fill(Track tr, Part p) throws InvalidMidiDataException { fill(tr, p, false); }
+
+	private void fill(Track tr, Part p, boolean eightOhEight) throws InvalidMidiDataException
 	{
 		byte[] nm = p.instrument.getBytes(StandardCharsets.US_ASCII);
 		tr.add(new MidiEvent(new MetaMessage(0x03, nm, nm.length), 0));
-		if (p.channel != 9) tr.add(new MidiEvent(new ShortMessage(ShortMessage.PROGRAM_CHANGE, p.channel, p.program, 0), 0));
+		if (eightOhEight) tr.add(new MidiEvent(new ShortMessage(ShortMessage.PROGRAM_CHANGE, p.channel, program808(p), 0), 0));
+		else if (p.channel != 9) tr.add(new MidiEvent(new ShortMessage(ShortMessage.PROGRAM_CHANGE, p.channel, p.program, 0), 0));
 		for (Note n : p.notes)
 		{
 			tr.add(new MidiEvent(new ShortMessage(ShortMessage.NOTE_ON, p.channel, n.pitch, n.velocity), n.start));
@@ -190,6 +198,7 @@ public final class MidiParts
 		Files.write(new File(dir, "notes.csv").toPath(), ncsv.toString().getBytes(StandardCharsets.UTF_8));
 		Files.write(new File(dir, "parts.csv").toPath(), pcsv.toString().getBytes(StandardCharsets.UTF_8));
 		Files.copy(original.toPath(), new File(dir, "original.mid").toPath(), StandardCopyOption.REPLACE_EXISTING);
+		MidiSystem.write(playable(true), 1, new File(dir, "song-808.mid"));
 		return dir;
 	}
 }
