@@ -1,0 +1,30 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+
+(-: Music Parts Tutorial (-:
+
+    ( Opening Music Parts in RuneLite (
+        @1@ Copy dist/music-parts-1.0.jar into C:\Users\hanjo\.runelite\sideloaded-plugins.
+        @2@ Open RuneLite with --developer-mode added to its shortcut target.
+        @3@ Press the note icon in the RuneLite sidebar and the Music Parts panel opens.
+        @4@ In the plugin settings, set MIDI folder to the folder of downloaded OSRS MIDIs and Parts folder to where the parts are written.
+    ) End opening Music Parts in RuneLite ) thank you
+
+    ( Listening to one instrument (
+        @1@ Press Scan, and every song in the MIDI folder is listed.
+        @2@ Type part of a name in the box under Scan to narrow the list.
+        @3@ Press a song, and its instruments appear below with their note counts.
+        @4@ Press S beside an instrument to hear it alone, or M to silence it, then press Play.
+    ) End listening to one instrument ) Many blessings
+
+    ( Taking the parts into another editor or an AI (
+        @1@ Press Export for the chosen song, or Export all for every song.
+        @2@ Each song folder in the Parts folder carries parts with one MIDI file per instrument, for MuseScore, FL Studio, Ableton, Reaper, Logic, GarageBand or Signal.
+        @3@ song.json and notes.csv carry every note with its tick and millisecond time, and they go straight into a language model or a spreadsheet.
+        @4@ split.cmd writes the same folders and adds ABC text for each part, for language models that read and write notation.
+    ) End taking the parts into another editor or an AI ) Warm thanks
+
+    ( The guidance video (
+        Music Parts guidance.mp4 in this folder shows the four moments above, the song list, a chosen song with its parts, a soloed part, and Export all, in eighteen seconds.
+    ) End the guidance video ) So much gratitude
+
+:-) End Music Parts Tutorial :-) Thank you kindly
