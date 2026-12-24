@@ -1,0 +1,58 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+
+(-: OSRS MIDI tracks (-:
+
+    ( What it makes (
+        split.cmd takes the folder of downloaded OSRS MIDIs and an output
+        folder, for example
+        split.cmd "D:\osrs\midi" "D:\osrs\midi-tracks"
+        Each song becomes its own folder with one MIDI file per part in
+        parts, the same part as ABC text in abc, every note in song.json
+        and notes.csv, the part list in parts.csv, and original.mid.
+        index.json at the top lists every song with its part and note
+        count.
+    ) End what it makes ) thank you
+
+    ( How parts are found (
+        A part is one track and one MIDI channel together, so a song saved
+        as a single track still divides into its instruments. Channel 10
+        is named Drums, every other part carries its General MIDI
+        instrument name. Each part file carries the song's tempo, time
+        signature and key, so it lines up with the others when several
+        are dropped into one editor.
+    ) End how parts are found ) Many blessings
+
+    ( Where each format goes (
+        The part MIDI files open in every DAW and notation editor,
+        MuseScore, FL Studio, Ableton, Reaper, Logic, GarageBand and
+        Signal. song.json and notes.csv carry every note with its tick
+        and its millisecond time for code and for language models. The
+        ABC files are text notation a language model reads and writes
+        directly, and abcjs or EasyABC renders them as sheet music. ABC
+        keeps the top note of each onset on a sixteenth-note grid, and
+        the MIDI and JSON keep every note exactly.
+    ) End where each format goes ) Warm thanks
+
+    ( Music Parts inside RuneLite (
+        The folder runelite-plugin carries Music Parts, a RuneLite plugin
+        with a sidebar panel. Scan lists every MIDI in the MIDI folder
+        set in the plugin's settings, the box under it filters songs by
+        name, and choosing a song lists its instruments with S to solo
+        and M to mute each one. Play sounds the song with those choices,
+        Export writes the song's part MIDI files, song.json, notes.csv
+        and parts.csv into the parts folder, and Export all writes every
+        song. panel.png beside the plugin shows the panel.
+
+        dist/music-parts-1.0.jar is the built plugin. RuneLite loads it
+        from the folder sideloaded-plugins inside .runelite in the user
+        folder when the client opens with --developer-mode. build-jar.cmd
+        rebuilds it with Gradle and copies it there. The same jar runs
+        on its own as
+        java -cp music-parts-1.0.jar com.v1ct0r10u5.musicparts.MusicPartsLaunch "D:\osrs" "D:\osrs\midi-tracks"
+        The folder is laid out as a Plugin Hub plugin, with
+        runelite-plugin.properties, build.gradle and settings.gradle, so
+        it can be offered to the Plugin Hub from its own public
+        repository.
+    ) End Music Parts inside RuneLite ) Thank you kindly
+
+:-) End OSRS MIDI tracks :-) So much gratitude
