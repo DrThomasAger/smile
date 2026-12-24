@@ -1,0 +1,85 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Smile systems plan, features and specifications of every system, with what is pending and what is to do (-:
+
+    (; Written on 2026-12-24 by a cloud session. It tells of the systems that are in this project, each one read in that session. ;) thank you
+
+    (: How this file reaches every device (:
+        It is kept in the Smile project on GitHub, so every device and every cloud session that fetches the project receives the same text.
+        A change reaches another device when that device fetches. Nothing in this folder yet sends a change to an open device by itself. That is entry @4@ under To do.
+    :) End how this file reaches every device :) thank you
+
+    (-: Existing systems in this project (-:
+
+        (: Smile prompt language (:
+            Where, README.md at the top of the Smile project, and the document Smile Lang in Google Drive.
+            Features
+                @1@ Emoticon delimiters that open and close a section, with the mouth as section type, round for prompt instructions, square for response format, curly for slots the model fills.
+                @2@ Eyes as strictness, winky for loose, colon for standard, equals for exact.
+                @3@ A nose, a larger face or an exclamation mark for more attention.
+                @4@ A name tag at the start of every response as the anchor back to the instructions.
+                @5@ A separation between prompt language and response language.
+                @6@ Modules, compositions and a hierarchy of section categories such as Role, Task, Input Document, Prompt Instruction and Response Format.
+            Specification gaps found
+                The Smile Lang document describes a language for writing prompts. It has no interactive coding session, no graphics card use, no large cluster use and no agent spawning. Those were asked for on 2026-12-24 and are entry @3@ under To do.
+        :) End Smile prompt language :) thank you
+
+        (: Smile prompt composer (:
+            Where, the folder prompt and the page smile-composer.html.
+            Features
+                @1@ A prompt is composed from module files and composition files, each a .smile file.
+                @2@ The example Convert Into 2 Emojis carries its modules, its composition, its data and its compiled output.
+                @3@ A version record and a warnings record are written beside each composed prompt.
+        :) End Smile prompt composer :) thank you
+
+        (: Smile Window Host (:
+            Where, the folder window-host.
+            Features
+                @1@ Any command line program opens as a draggable, resizable window, each with its own terminal.
+                @2@ One Smile prompt is sent to every ticked window from the Prompt to Sangha panel, with roles, tools, writing style and sworn values.
+                @3@ Each window answers with an acknowledgement, and a window that has not answered within twenty seconds receives the instruction again, up to two more times.
+                @4@ Every spawn, prompt and result is written to a ledger file.
+                @5@ Kept windows open again whenever the host starts.
+                @6@ A model reads each reply against the sworn values and answers ADHERES or DEPARTS.
+                @7@ Each window's state is read every 3 seconds and given as data at the health address.
+                @8@ On a phone the windows stack at full width.
+            Tests present, thirteen test files in window-host/test. They were not run in this session.
+        :) End Smile Window Host :) thank you
+
+        (: GitHub command bridge (:
+            Where, the folder window-host/bridge.
+            Features
+                @1@ A cloud session writes a command file and pushes it, the computer fetches it, runs it and pushes the answer back.
+                @2@ A command is either a program to run or words for a Window Host window.
+                @3@ Each command is answered once, a malformed command is refused with a reason, and a failed push is tried again four times.
+            Needs, one start on the computer by a person or a session on that computer.
+        :) End GitHub command bridge :) thank you
+
+        (: Music tracks splitter and Music Parts (:
+            Where, the folder osrs-midi-tracks.
+            Features
+                @1@ Each song becomes a folder with one music file per instrument part, the same part as text notation, and every note as data with its time in milliseconds.
+                @2@ Music Parts is a side panel for the game client that lists songs, solos or mutes each instrument, plays, and exports.
+        :) End music tracks splitter and Music Parts :) thank you
+
+        (: V1CT0R10U5 font page (:
+            Where, the folder v1ct0r10u5. A font, its style sheet and one page.
+        :) End V1CT0R10U5 font page :) thank you
+
+    :-) End existing systems in this project :-) thank you
+
+    (-: Pending, begun on 2026-12-24 and unfinished (-:
+        @1@ Smile universal database, a shared sheet where each row is one file and each column is one format. It has 23 rows. The next step is a row for every remaining file.
+        @2@ The list of every Google Drive file that mentions Smile. The names are gathered. Their contents are to be read into the database.
+        @3@ D-:SMILE D: DB:D:-D. The Clojure tools were installed in a cloud session and the newest version of the fact store with history was found. No part of the database is built.
+    :-) End Pending, begun on 2026-12-24 and unfinished :-) thank you
+
+    (-: To do, asked for and not begun (-:
+        @1@ Tables of the universal database arranged by the Smile lens ontology.
+        @2@ Content that sits on the computers and phones. No computer was connected to the cloud session.
+        @3@ Smile Lang with an interactive coding session, graphics card use, large cluster use and agents.
+        @4@ Changes that arrive on every open device by themselves, with no fetch.
+        @5@ Smile Platform, a code editor with the same features as the open source editor it is modelled on, and Smile Coder, its coding assistant.
+        @6@ D-:SMILE D: DB:D:-D as asked, a fact store with history, a document store and storage on the device together, every time type and text format translated into every other, and a study of its own structure that it repeats and records.
+    :-) End To do, asked for and not begun :-) thank you
+
+:-) End Smile systems plan, features and specifications of every system, with what is pending and what is to do :-) thank you
