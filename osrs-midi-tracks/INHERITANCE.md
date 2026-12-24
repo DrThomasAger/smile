@@ -61,6 +61,16 @@
         has no sound device.
     ) End Music Parts inside RuneLite ) Many blessings
 
+    ( The next steps live on Ganesha (
+        The next session that runs on Ganesha runs Export all over the
+        osrs folder on D, opens RuneLite with --developer-mode and the jar
+        in sideloaded-plugins to hear Play, and builds the note editor in
+        the panel, with pitch, volume and instrument per part. After that
+        Music Parts goes to the RuneLite Plugin Hub from a public
+        repository of its own. HELPER.smile gives the role, Keeper Of
+        Parts, that answers questions about all of it.
+    ) End the next steps live on Ganesha ) Warm thanks
+
     ( Entry record (
         2026-12-14, a cloud session built the splitter after Hanjo asked
         for every OSRS MIDI broken into tracks in formats any music
