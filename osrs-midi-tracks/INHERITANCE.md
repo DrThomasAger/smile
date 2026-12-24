@@ -71,6 +71,20 @@
         Parts, that answers questions about all of it.
     ) End the next steps live on Ganesha ) Warm thanks
 
+    ( 808 mode and its sound (
+        808 sends program 25 to channel 10, the TR-808 kit in the GS
+        layout, and program 39 to every bass part. Java's built-in
+        Gervill synthesizer renders it, and Demo808 writes a WAV per song
+        through the synthesizer's openStream, a method of an unexported
+        class. It runs with
+        java --add-exports java.desktop/com.sun.media.sound=ALL-UNNAMED --add-opens java.desktop/com.sun.media.sound=ALL-UNNAMED -cp music-parts-1.0.jar com.v1ct0r10u5.musicparts.Demo808 <midis> <wavs>
+        The default soundbank plays its standard kit for program 25, so
+        the true 808 sound comes from a GS soundfont loaded into the
+        synthesizer or from a DAW opening song-808.mid. The website,
+        claude.ai artifact Music Parts, carries the installer link, the
+        video and two rendered demos, and its source is site/.
+    ) End 808 mode and its sound ) Warm thanks
+
     ( Entry record (
         2026-12-14, a cloud session built the splitter after Hanjo asked
         for every OSRS MIDI broken into tracks in formats any music

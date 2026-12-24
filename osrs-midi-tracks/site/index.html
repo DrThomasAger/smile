@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Parts</title>
+<meta name="claude:search" content="The page for Music Parts, a RuneLite plugin that splits each Old School RuneScape song into its instruments. It plays every part alone or together, with an 808 drum and bass mode, and exports MIDI, JSON and CSV for music editors and AI. Dark green page with the plugin panel, a guidance video, 808 audio demos, a one click installer and a step by step tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f1,#0f1a14);--band:#163d2a;--ink:light-dark(#13201a,#e8efe9);--gold:#f2b632;--soft:light-dark(#dfe8e1,#1b2c22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0 0 14px}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(26px,4vw,34px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--band);color:#f3f6f1;padding:44px 0 52px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p{font-size:18px;max-width:60ch;color:#cfe0d4}
+.hero img{width:100%;max-width:320px;image-rendering:pixelated;border:3px solid var(--gold);border-radius:8px;justify-self:center;background:#1e1e1e}
+.btn{display:inline-block;background:var(--gold);color:#13201a;font-weight:600;padding:12px 20px;border-radius:8px;text-decoration:none;margin:8px 10px 0 0;min-height:44px}
+.btn.ghost{background:transparent;color:#f3f6f1;border:2px solid #f3f6f1}
+section{padding:48px 0;border-bottom:1px solid var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.card{background:var(--soft);border-radius:10px;padding:20px}
+.card h3{margin:0 0 8px;font-family:"Space Grotesk",sans-serif;font-size:20px}
+video{width:100%;max-width:640px;border-radius:10px;background:#1e1e1e;display:block}
+audio{width:100%;margin-top:8px}
+ol{padding-left:22px}li{margin:6px 0}
+.formats{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--soft)}
+.row b{color:light-dark(#163d2a,var(--gold))}
+.note{font-size:14px;opacity:.8}
+footer{padding:28px 0;font-size:14px;opacity:.8}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap hero">
+  <div>
+    <h1>Every OSRS song, one instrument at a time</h1>
+    <p>Music Parts is a RuneLite plugin that opens each Old School RuneScape song in your MIDI folder as separate parts. Play a flute alone, silence the drums, switch the kit to an 808, and export every part for a music editor or an AI.</p>
+    <a class="btn" href="https://raw.githubusercontent.com/DrThomasAger/smile/main/osrs-midi-tracks/Install%20Music%20Parts.cmd">Download the one click installer</a>
+    <a class="btn ghost" href="https://github.com/DrThomasAger/smile/tree/main/osrs-midi-tracks">Source and files</a>
+  </div>
+  <img src="panel.png" alt="The Music Parts panel with the song Harmony chosen and its flute, bass and drum parts listed">
+</div></header>
+
+<section><div class="wrap">
+  <h2>Watch it in eighteen seconds</h2>
+  <video src="guidance.mp4" controls playsinline></video>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Hear the 808 mode</h2>
+  <p>With 808 ticked, drums play on the TR-808 kit and every bass part on 808 synth bass. These two demos were rendered from the test songs by the plugin's own renderer.</p>
+  <div class="grid" id="demos"></div>
+  <p class="note">Demo songs are short test pieces. Your downloaded OSRS songs render the same way with the Demo808 command below.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Install and play</h2>
+  <div class="grid">
+    <div class="card"><h3>Install</h3><ol>
+      <li>Run Install Music Parts.cmd.</li>
+      <li>It places the plugin in .runelite\sideloaded-plugins and adds a RuneLite Music Parts shortcut to the desktop.</li>
+      <li>RuneLite opens with the plugin loaded.</li></ol></div>
+    <div class="card"><h3>Choose a song</h3><ol>
+      <li>Press the note icon in the sidebar.</li>
+      <li>Set the MIDI folder in the plugin settings and press Scan.</li>
+      <li>Type in the box to find a song, then press it.</li></ol></div>
+    <div class="card"><h3>Listen</h3><ol>
+      <li>S plays one part alone, M silences it.</li>
+      <li>Tick 808 for the 808 kit and bass.</li>
+      <li>Play sounds the song, Next song moves down the list.</li></ol></div>
+    <div class="card"><h3>Export</h3><ol>
+      <li>Export writes the chosen song, Export all writes every song.</li>
+      <li>Each song gets one MIDI per part, song-808.mid, song.json, notes.csv and parts.csv.</li></ol></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>What each file is for</h2>
+  <div class="formats" id="formats"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The helper</h2>
+  <p>Keeper Of Parts is the AI helper for this project. Its role, in HELPER.smile beside the plugin, gives it every file, format and button, and asks it to answer by reading the files and running the plugin. It grows by hearing each part alone and then the whole song again, and writes what it learns for the next helper.</p>
+</div></section>
+
+<footer><div class="wrap">Music Parts reads MIDI files you already have and plays them through Java's own synthesizer. Built for RuneLite 1.13.10.</div></footer>
+
+<script>
+{
+  const demos = [["Harmony", "Flute, acoustic bass and drums"], ["Sea Shanty 2", "Harmonica and harp on one track"]];
+  document.getElementById("demos").innerHTML = demos.map(([n, d]) => `<div class="card"><h3>${n}, 808</h3><div>${d}</div><audio controls preload="none" src="${encodeURI(n + " 808.mp3")}"></audio></div>`).join("");
+  const formats = [
+    ["Part MIDI", "One file per instrument, opens in MuseScore, FL Studio, Ableton, Reaper, Logic, GarageBand and Signal"],
+    ["song-808.mid", "The whole song set to the 808 kit and bass"],
+    ["song.json", "Every note with pitch, velocity, tick and millisecond time, for code and language models"],
+    ["notes.csv", "The same notes as a table for spreadsheets"],
+    ["parts.csv", "Each part with its instrument, channel, note count and range"],
+    ["ABC text", "From split.cmd, each part as notation a language model reads and writes"]];
+  document.getElementById("formats").innerHTML = formats.map(([a, b]) => `<div class="row"><b>${a}</b><span>${b}</span></div>`).join("");
+}
+</script>
+</body>
+</html>

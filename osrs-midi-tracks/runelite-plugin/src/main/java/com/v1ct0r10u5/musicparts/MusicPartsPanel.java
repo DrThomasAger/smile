@@ -19,6 +19,7 @@ public class MusicPartsPanel extends PluginPanel
 	private final JTextField filter = new JTextField();
 	private final JPanel partsBox = new JPanel(new GridLayout(0, 1, 0, 2));
 	private final JLabel status = new JLabel(" ");
+	private final JCheckBox eight = new JCheckBox("808");
 	private Sequencer sequencer;
 	private MidiParts current;
 	private File currentFile;
@@ -52,11 +53,16 @@ public class MusicPartsPanel extends PluginPanel
 		JScrollPane songScroll = new JScrollPane(list);
 		songScroll.setPreferredSize(new Dimension(0, 222));
 
-		JPanel controls = new JPanel(new GridLayout(2, 2, 4, 4));
+		eight.setToolTipText("Play with the TR-808 drum kit and 808 synth bass");
+		eight.setForeground(Color.WHITE);
+		eight.setOpaque(false);
+		JPanel controls = new JPanel(new GridLayout(3, 2, 4, 4));
 		controls.add(button("Play", "Play the song with the parts as set below", this::play));
 		controls.add(button("Stop", "Stop playing", this::stop));
 		controls.add(button("Export", "Write this song's parts as MIDI, JSON and CSV into the parts folder", this::export));
 		controls.add(button("Export all", "Write every song's parts into the parts folder", this::exportAll));
+		controls.add(eight);
+		controls.add(button("Next song", "Play the next song in the list", this::next));
 
 		JPanel upper = new JPanel(new BorderLayout(0, 6));
 		upper.add(songScroll, BorderLayout.CENTER);
@@ -158,7 +164,7 @@ public class MusicPartsPanel extends PluginPanel
 			stop();
 			sequencer = MidiSystem.getSequencer();
 			sequencer.open();
-			sequencer.setSequence(current.playable());
+			sequencer.setSequence(current.playable(eight.isSelected()));
 			for (Component row : partsBox.getComponents())
 				for (Component c : ((JPanel) ((JPanel) row).getComponent(1)).getComponents())
 				{
@@ -168,12 +174,19 @@ public class MusicPartsPanel extends PluginPanel
 					else sequencer.setTrackMute(idx, t.isSelected());
 				}
 			sequencer.start();
-			status.setText("Playing " + current.name);
+			status.setText("Playing " + current.name + (eight.isSelected() ? " with 808" : ""));
 		}
 		catch (Exception ex)
 		{
 			status.setText("Playback unavailable on this machine");
 		}
+	}
+
+	private void next()
+	{
+		if (songs.isEmpty()) return;
+		list.setSelectedIndex((list.getSelectedIndex() + 1) % songs.size());
+		play();
 	}
 
 	void stop()
