@@ -16,8 +16,8 @@ const RULES = [
     keeps: t => !t.includes('\u2014') },
   { id: 'no-end-question', why: 'the reply does not end on a question to Hanjo',
     keeps: t => { const last = t.trim().replace(/:\]\s*$/, '').trim().split(/\n/).filter(Boolean).pop() || ''; return !/\?\s*$/.test(last.trim()); } },
-  { id: 'no-cannot-open', why: 'the first line does not open with I cannot',
-    keeps: t => !/^\s*\**\s*I cannot/i.test(t.split('\n').find(l => l.trim()) || '') },
+  { id: 'no-cannot-open', why: 'the first body sentence does not open with I cannot',
+    keeps: t => { const first = t.split('\n').map(l => l.trim()).find(l => l && !l.startsWith('***') && !l.startsWith('#')) || ''; return !/^I cannot\b/i.test(first); } },
   { id: 'no-banned-words', why: 'none of the named banned words appear',
     keeps: t => !BANNED.some(w => new RegExp(`\\b${w}\\b`, 'i').test(t)) },
 ];
