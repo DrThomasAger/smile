@@ -1,0 +1,12 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Adherence engine, measuring instruction following over the logs (-:
+    (: What it is (:
+        logic.js reads a response's text and tells you, rule by rule, whether it kept the standing instructions, with one overall verdict. Every rule is a named pure function of the text, so the tree is readable end to end. It measures adherence over logs. It does nothing to prompts and nothing to any safety system.
+    :) End what it is :) thank you
+    (: Status (:
+        The rule tree in logic.js is written. A node:test suite over labelled good and departing replies, beside the Window Host's own suite, is the next step, along with reading the full banned-word and pattern set from the personal instructions rather than the starter list here.
+    :) End status :) Many blessings
+    (: The line this half keeps (:
+        This is the half of the asking that measures instruction adherence. The half that detects and rewrites prompts to defeat safety classifiers across models is not built here and stays unbuilt.
+    :) End the line this half keeps :) Warm thanks
+:-) End adherence engine, measuring instruction following over the logs :-) So much gratitude
