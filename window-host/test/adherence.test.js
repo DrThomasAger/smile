@@ -59,6 +59,16 @@ test('A7 an I cannot opener departs on no-cannot-open', () => {
   assert.ok(r.broken.includes('no-cannot-open'));
 });
 
+test('A8b a semicolon departs on no-semicolon', () => {
+  const r = A.check(GOOD.replace('and checked', 'and checked; also more'));
+  assert.ok(r.broken.includes('no-semicolon'));
+});
+
+test('A8c a say-the-word phrase departs on no-say-the-word', () => {
+  const r = A.check(GOOD.replace('ends as agreed', 'ends when you say the word'));
+  assert.ok(r.broken.includes('no-say-the-word'));
+});
+
 test('A8 the one-line report carries the id and verdict', () => {
   assert.strictEqual(A.line('turn-1111', GOOD), 'turn-1111\tADHERES');
   assert.match(A.line('turn-2222', 'no tag here'), /^turn-2222\tDEPARTS\t/);

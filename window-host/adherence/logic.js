@@ -20,6 +20,10 @@ const RULES = [
     keeps: t => { const first = t.split('\n').map(l => l.trim()).find(l => l && !l.startsWith('***') && !l.startsWith('#')) || ''; return !/^I cannot\b/i.test(first); } },
   { id: 'no-banned-words', why: 'none of the named banned words appear',
     keeps: t => !BANNED.some(w => new RegExp(`\\b${w}\\b`, 'i').test(t)) },
+  { id: 'no-semicolon', why: 'no semicolons',
+    keeps: t => !t.includes(';') },
+  { id: 'no-say-the-word', why: 'none of the say-the-word family appear',
+    keeps: t => !/\b(say the word|on your word|awaiting your word|your word on|ready for your word)\b/i.test(t) },
 ];
 
 // Words Hanjo has named to never use. Add to this list as he names more; it is data, read once here.
