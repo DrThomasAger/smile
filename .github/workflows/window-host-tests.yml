@@ -1,0 +1,42 @@
+# (: SMILE (PROMPT SYSTEM) SYNTAX :)
+name: Window Host Tests
+
+on:
+  push:
+    paths:
+      - 'window-host/**'
+      - '.github/workflows/window-host-tests.yml'
+  pull_request:
+    paths:
+      - 'window-host/**'
+      - '.github/workflows/window-host-tests.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: window-host
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: window-host/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run unit and integration tests
+        run: >-
+          node --test test/logic.test.js &&
+          node --test --test-concurrency=1
+          test/api.test.js
+          test/bridge.test.js
+          test/first.test.js
+          test/layers.test.js
+          test/robust.test.js
+          test/sangha.test.js
+          test/shot.test.js
+          test/static.test.js
+          test/values.test.js
+          test/waits.test.js
