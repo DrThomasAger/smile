@@ -110,3 +110,17 @@ test('E5 a prompt command reaches a real Window Host window and its reply comes 
   assert.match(a.out, /PETAL 7777/);
   host.stop();
 });
+
+test('E6 a silent prompt command that reaches waitMs exits cleanly without leaking timers', async () => {
+  const host = await startHost();
+  const { cloud, pc } = world();
+  writeQueue(cloud, '8888', { kind: 'prompt', window: 'sleep 10', text: 'noop', waitMs: 500 });
+  git(cloud, 'add', '.'); git(cloud, 'commit', '-m', 'timeout'); git(cloud, 'push');
+  execFileSync('node', [BRIDGE, '--repo', pc, '--once', '--host', host.base], { encoding: 'utf8', timeout: 5000 });
+  git(cloud, 'pull', '--no-edit');
+  const a = JSON.parse(fs.readFileSync(path.join(cloud, L.K.DONE, '8888.json'), 'utf8'));
+  assert.strictEqual(a.ran, true);
+  assert.strictEqual(a.code, 0);
+  host.stop();
+});
+
