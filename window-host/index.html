@@ -14,6 +14,7 @@ body{overflow:hidden;font:13px/1.45 var(--font-ui);color:var(--ink)}
 #bar .w98-start{white-space:nowrap}
 #bar label{display:flex;gap:4px;align-items:center;font-size:12px;white-space:nowrap}
 #status{margin-left:auto;white-space:nowrap}
+#status:empty{display:none}
 .win{position:absolute;display:flex;flex-direction:column;min-width:320px;min-height:180px;resize:both;overflow:hidden;padding:2px}
 .win.focus{box-shadow:4px 4px 0 rgba(0,0,0,.25),0 0 0 2px var(--aqua-b),0 0 24px rgba(111,211,255,.55)}
 .win:not(.focus) .tt{filter:saturate(.35) brightness(1.15)}
@@ -30,8 +31,12 @@ body{overflow:hidden;font:13px/1.45 var(--font-ui);color:var(--ink)}
 #swarm label{font-size:11px;font-weight:700;color:var(--ink-title);margin-top:2px}
 #swarm label:has(input){font-weight:400;color:var(--ink);display:flex;gap:6px;align-items:center}
 #swarm textarea{min-height:46px;resize:vertical}
+#sanghaSettings{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+#sanghaSettings summary{cursor:pointer;font-size:11px;font-weight:700;color:var(--ink-title);user-select:none;padding:2px 0}
+#sanghaSettings .fields{display:flex;flex-direction:column;gap:5px;padding-top:2px}
 #ledger{flex:1;min-height:90px;overflow:auto;font:11px/1.4 var(--font-code);white-space:pre-wrap;background:#fff;padding:6px}
 #viaPrompter,#send{width:100%}
+#viaPrompter{text-shadow:0 1px 2px rgba(0,32,68,.9);font-weight:600;line-height:1.3;padding:6px 10px}
 #panelBtn{display:none}
 @media (max-width:760px){
  #desk{overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
@@ -40,7 +45,7 @@ body{overflow:hidden;font:13px/1.45 var(--font-ui);color:var(--ink)}
  #swarm{position:fixed;left:0;right:0;top:auto;bottom:44px;width:auto;max-height:78vh;border-radius:14px 14px 0 0;display:none;background:rgba(236,240,252,.97)}
  #swarm.open{display:flex}
  #panelBtn{display:inline-block;order:-1}
- #bar{overflow-x:auto;scrollbar-width:none} #bar>*{flex:none} #bar button{white-space:nowrap} #status{display:none}
+ #bar{overflow-x:auto;scrollbar-width:thin;padding-right:16px} #bar>*{flex:none} #bar button{white-space:nowrap} #status{display:none}
  #custom{width:130px!important}
 }
 </style></head><body class="sky w98-fields">
@@ -48,19 +53,24 @@ body{overflow:hidden;font:13px/1.45 var(--font-ui);color:var(--ink)}
 <div id="swarm" class="aero-glass">
   <div class="w98-titlebar"><img src="/assets/icon.svg" alt=""><b>Prompt to Sangha</b></div>
   <div class="inner">
-  <label>Network communication structure</label>
-  <select id="net"><option>star, every window reports to the Ganapati window</option><option>ring, each window passes to the next</option><option>mesh, every window may message every window</option><option>chain of command, user then Cosmic Spider then Ganapati then Ganas</option></select>
-  <label>Writing style</label><textarea id="style">Precise, kind, no colons, no metaphors for technical processes, every prompt in Smile.</textarea>
-  <label>Roles (window number = role)</label><textarea id="roles">1 = Ganapati, coordinates
-2 = Gana, builder
-3 = Gana, tester</textarea>
-  <label>Tools available</label><textarea id="tools">shell, file edits, git, playwright</textarea>
-  <label>Sworn values</label><textarea id="values">Benefit all beings. Follow the user first. Report every failure directly.</textarea>
   <label>Instruction</label><textarea id="msg" placeholder="What the Sangha does next"></textarea>
   <label><input type="checkbox" id="judge" checked> a model checks each reply against the sworn values</label>
   <label><input type="checkbox" id="shot" checked> attach a screenshot of the interface each prompt</label>
-  <button class="aero-button" id="viaPrompter">Send to the Prompter, it prompts the ticked windows (all if none)</button>
-  <button class="w98-button" id="send">Send directly to selected windows (all if none ticked)</button>
+  <button class="aero-button" id="viaPrompter">Send to Prompter (selected or all)</button>
+  <button class="w98-button" id="send">Send directly to windows (selected or all)</button>
+  <details id="sanghaSettings" open>
+    <summary>Prompt settings</summary>
+    <div class="fields">
+    <label>Network communication structure</label>
+    <select id="net"><option>star, every window reports to the Ganapati window</option><option>ring, each window passes to the next</option><option>mesh, every window may message every window</option><option>chain of command, user then Cosmic Spider then Ganapati then Ganas</option></select>
+    <label>Writing style</label><textarea id="style">Precise, kind, no colons, no metaphors for technical processes, every prompt in Smile.</textarea>
+    <label>Roles (window number = role)</label><textarea id="roles">1 = Ganapati, coordinates
+2 = Gana, builder
+3 = Gana, tester</textarea>
+    <label>Tools available</label><textarea id="tools">shell, file edits, git, playwright</textarea>
+    <label>Sworn values</label><textarea id="values">Benefit all beings. Follow the user first. Report every failure directly.</textarea>
+    </div>
+  </details>
   <div id="ledger" class="w98-sunken"></div>
   </div>
 </div>
