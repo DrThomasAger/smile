@@ -24,6 +24,7 @@ main{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px;p
 .part{display:grid;grid-template-columns:14px minmax(0,1fr) 52px 52px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid light-dark(#cbd8ce,#24382c)}
 .part i{width:14px;height:14px;border-radius:3px}
 .part button{padding:6px;min-height:40px}
+.edit{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;font-size:13px}.edit label{display:flex;gap:4px;align-items:center}.edit select,.edit input{font-size:16px;min-height:36px}
 canvas{width:100%;height:220px;display:block;background:light-dark(#fff,#0b130e);border-radius:8px;margin-top:10px}
 #status{margin:8px 0 0;font-size:14px;opacity:.85}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -89,7 +90,7 @@ function parse(buf, name) {
   }
   tempos.sort((x, y) => x[0] - y[0]);
   const sec = tick => { let s = 0; for (let i = 0; i < tempos.length; i++) { const [t0, us] = tempos[i], t1 = i + 1 < tempos.length ? Math.min(tempos[i + 1][0], tick) : tick; if (t0 >= tick) break; if (t1 <= t0) continue; s += (t1 - t0) * us / ppq / 1e6; } return s; };
-  const list = [...parts.values()].sort((x, y) => x.track - y.track || x.channel - y.channel).map((q, i) => ({ ...q, n: i + 1, name: inst(q), solo: false, mute: false }));
+  const list = [...parts.values()].sort((x, y) => x.track - y.track || x.channel - y.channel).map((q, i) => ({ ...q, n: i + 1, name: inst(q), solo: false, mute: false, shift: 0, vol: 100 }));
   list.forEach(q => q.notes.forEach(n => { n.t0 = sec(n.start); n.t1 = sec(n.end); }));
   const length = Math.max(0, ...list.flatMap(q => q.notes.map(n => n.t1)));
   return { name: name.replace(/\.midi?$/i, ""), ppq, tempos, parts: list, length };
@@ -113,7 +114,18 @@ function drawParts() {
     s.textContent = "S"; m.textContent = "M"; s.title = "Solo this part"; m.title = "Mute this part";
     const sync = () => { s.className = q.solo ? "" : "off"; m.className = q.mute ? "" : "off"; };
     s.onclick = () => { q.solo = !q.solo; sync(); drawRoll(-1); }; m.onclick = () => { q.mute = !q.mute; sync(); drawRoll(-1); };
-    sync(); row.append(sw, lab, s, m); $("parts").append(row);
+    sync(); row.append(sw, lab, s, m);
+    const ed = document.createElement("div"); ed.className = "edit";
+    const sh = document.createElement("input"); sh.type = "number"; sh.min = -24; sh.max = 24; sh.value = q.shift; sh.title = "Transpose in semitones"; sh.id = "shift" + i;
+    const vo = document.createElement("input"); vo.type = "range"; vo.min = 0; vo.max = 150; vo.value = q.vol; vo.title = "Volume in percent"; vo.id = "vol" + i;
+    const pr = document.createElement("select"); pr.title = "Instrument"; pr.id = "prog" + i; pr.disabled = q.channel === 9;
+    if (q.channel === 9) { const o = document.createElement("option"); o.textContent = "Drum kit"; pr.append(o); } else { GM.forEach((g, k) => { const o = document.createElement("option"); o.value = k; o.textContent = g; pr.append(o); }); if (q.program < GM.length) pr.value = q.program; }
+    sh.oninput = () => { q.shift = +sh.value || 0; drawRoll(-1); };
+    vo.oninput = () => { q.vol = +vo.value; };
+    pr.onchange = () => { q.program = +pr.value; q.name = inst(q); lab.textContent = String(q.n).padStart(2, "0") + " " + q.name + "  " + q.notes.length; };
+    const L = (t, el) => { const l = document.createElement("label"); l.append(t, el); return l; };
+    ed.append(L("Transpose", sh), L("Volume", vo), L("Instrument", pr));
+    row.append(ed); $("parts").append(row);
   });
 }
 const audible = q => !q.mute && (!cur.parts.some(x => x.solo) || q.solo);
@@ -121,15 +133,15 @@ const audible = q => !q.mute && (!cur.parts.some(x => x.solo) || q.solo);
 function drawRoll(t) {
   const c = $("roll"), w = c.width = c.clientWidth * devicePixelRatio, h = c.height = c.clientHeight * devicePixelRatio, g = c.getContext("2d");
   g.clearRect(0, 0, w, h); if (!cur) return;
-  const all = cur.parts.flatMap(q => q.notes), lo = Math.min(...all.map(n => n.pitch)) - 1, hi = Math.max(...all.map(n => n.pitch)) + 1, L = cur.length || 1;
+  const all = cur.parts.flatMap(q => q.notes.map(n => n.pitch + (q.channel === 9 ? 0 : q.shift))), lo = Math.min(...all) - 1, hi = Math.max(...all) + 1, L = cur.length || 1;
   cur.parts.forEach((q, i) => { g.fillStyle = COLORS[i % COLORS.length]; g.globalAlpha = audible(q) ? 1 : .18;
-    q.notes.forEach(n => g.fillRect(n.t0 / L * w, h - (n.pitch - lo + 1) / (hi - lo + 1) * h, Math.max(2, (n.t1 - n.t0) / L * w), Math.max(2, h / (hi - lo + 1) - 1))); });
+    q.notes.forEach(n => g.fillRect(n.t0 / L * w, h - (n.pitch + (q.channel === 9 ? 0 : q.shift) - lo + 1) / (hi - lo + 1) * h, Math.max(2, (n.t1 - n.t0) / L * w), Math.max(2, h / (hi - lo + 1) - 1))); });
   g.globalAlpha = 1; if (t >= 0) { g.fillStyle = "#e46b6b"; g.fillRect(t / L * w, 0, 2 * devicePixelRatio, h); }
 }
 
 // Sound, synthesized in the page, 808 drums and sub bass when 808 is on
 function voice(q, n, when) {
-  const dur = Math.max(.05, n.t1 - n.t0), vel = n.velocity / 127 * .22, f = 440 * 2 ** ((n.pitch - 69) / 12), out = ac.createGain();
+  const dur = Math.max(.05, n.t1 - n.t0), vel = n.velocity / 127 * .22 * q.vol / 100, f = 440 * 2 ** ((n.pitch + (q.channel === 9 ? 0 : q.shift) - 69) / 12), out = ac.createGain();
   out.connect(ac.destination);
   if (q.channel === 9) return drum(n.pitch, when, vel, out);
   const o = ac.createOscillator(), bass = q.program >= 32 && q.program <= 39;
@@ -163,12 +175,12 @@ function stop() { cancelAnimationFrame(raf); nodes.forEach(o => { try { o.stop()
 // Exports for editors and AI
 function songJson() { return JSON.stringify({ song: cur.name, ticks_per_quarter: cur.ppq, length_ms: Math.round(cur.length * 1000),
   parts: cur.parts.map(q => ({ part: q.n, instrument: q.name, program: q.program, channel: q.channel + 1, notes: q.notes.length })),
-  notes: cur.parts.flatMap(q => q.notes.map(n => ({ part: q.n, pitch: n.pitch, velocity: n.velocity, start: n.start, end: n.end, start_ms: Math.round(n.t0 * 1000), end_ms: Math.round(n.t1 * 1000) }))).sort((a, b) => a.start - b.start) }, null, 1); }
+  notes: cur.parts.flatMap(q => q.notes.map(n => ({ part: q.n, pitch: Math.min(127, Math.max(0, n.pitch + (q.channel === 9 ? 0 : q.shift))), velocity: Math.min(127, Math.round(n.velocity * q.vol / 100)), start: n.start, end: n.end, start_ms: Math.round(n.t0 * 1000), end_ms: Math.round(n.t1 * 1000) }))).sort((a, b) => a.start - b.start) }, null, 1); }
 function partMidi(q) {
   const ev = [], v = n => { const o = [n & 127]; while (n >>= 7) o.unshift((n & 127) | 128); return o; };
   cur.tempos.forEach(([t, us]) => ev.push([t, [0xff, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255]]));
   if (q.channel !== 9) ev.push([0, [0xc0 | q.channel, is808 && q.program >= 32 && q.program <= 39 ? 39 : q.program]]);
-  q.notes.forEach(n => { ev.push([n.start, [0x90 | q.channel, n.pitch, n.velocity]]); ev.push([n.end, [0x80 | q.channel, n.pitch, 0]]); });
+  q.notes.forEach(n => { const P = Math.min(127, Math.max(0, n.pitch + (q.channel === 9 ? 0 : q.shift))), V = Math.max(1, Math.min(127, Math.round(n.velocity * q.vol / 100))); ev.push([n.start, [0x90 | q.channel, P, V]]); ev.push([n.end, [0x80 | q.channel, P, 0]]); });
   ev.sort((a, b) => a[0] - b[0]); let last = 0; const body = [];
   ev.forEach(([t, m]) => { body.push(...v(t - last), ...m); last = t; }); body.push(0, 0xff, 0x2f, 0);
   const u32 = n => [n >>> 24, n >> 16 & 255, n >> 8 & 255, n & 255];
@@ -188,7 +200,7 @@ $("e808").onclick = () => { is808 = !is808; $("e808").className = is808 ? "" : "
 $("json").onclick = () => copy(songJson(), "every note of " + cur.name + " as JSON");
 $("mid").onclick = () => { const q = cur.parts.find(x => x.solo) || cur.parts[0]; let s = ""; partMidi(q).forEach(b => s += String.fromCharCode(b)); copy(btoa(s), "part " + q.n + " " + q.name + " as base64 MIDI"); };
 addEventListener("resize", () => drawRoll(-1));
-window.MusicParts = { parse, songJson: () => cur && songJson(), partMidi: i => cur && partMidi(cur.parts[i]), load: (buf, name) => { songs.push(parse(buf, name)); drawSongs(); choose(songs.length - 1); } };
+window.MusicParts = { parse, songJson: () => cur && songJson(), partMidi: i => cur && partMidi(cur.parts[i]), parts: () => cur && cur.parts, load: (buf, name) => { songs.push(parse(buf, name)); drawSongs(); choose(songs.length - 1); } };
 }
 </script>
 </body>
