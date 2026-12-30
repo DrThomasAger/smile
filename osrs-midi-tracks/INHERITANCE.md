@@ -87,6 +87,19 @@
         video and two rendered demos, and its source is site/.
     ) End 808 mode and its sound ) Warm thanks
 
+    ( The Smile Studio module (
+        studio/index.html is Music Parts as one page with its own MIDI
+        reader and Web Audio synthesis, so Smile Studio embeds it as it
+        is. Its window.MusicParts object lets a Studio card or an agent
+        load songs and read notes directly. A Playwright run that sets
+        files on the file input, loads two generated songs and reads
+        MusicParts.songJson() checks it in seconds. Two tempo entries at
+        tick 0 once stopped its time sum early, so its sec() skips
+        empty spans and stops only past the tick asked for. Smile Studio
+        itself is on Ganesha, and Smile Studio module.smile beside the
+        page is what a session there reads to add the card.
+    ) End the Smile Studio module ) Many blessings
+
     ( Entry record (
         2026-12-14, a cloud session built the splitter after Hanjo asked
         for every OSRS MIDI broken into tracks in formats any music

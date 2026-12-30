@@ -1,0 +1,16 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+
+(-: Music Parts Features And Todo (-:
+
+    (: Results (:
+        Splitting every MIDI into one part per track and channel pair, in split.clj, the RuneLite plugin and the Studio module.
+        Solo, mute, play, Next song and 808 mode in the RuneLite panel, and solo, mute, play, 808 and a piano roll in the Studio module.
+        Export of part MIDI, song.json, notes.csv, parts.csv and song-808.mid from RuneLite, ABC text from split.cmd, JSON and part MIDI copies from the Studio module.
+        Demo808 renders WAV demos, Install Music Parts.cmd installs into RuneLite, and TUTORIAL.smile, HELPER.smile, the guidance video and the Music Parts website explain it.
+    :) End Results :) Many blessings
+
+    (: Remaining Work (:
+        Export all and Demo808 over the real OSRS MIDIs on Ganesha, a run of the installer on Windows, a GS soundfont for the true 808 kit in RuneLite, the module shown inside Smile Studio on Ganesha, and a note editor for pitch, volume and instrument per part.
+    :) End Remaining Work :) Warm thanks
+
+:-) End Music Parts Features And Todo :-) So much gratitude
