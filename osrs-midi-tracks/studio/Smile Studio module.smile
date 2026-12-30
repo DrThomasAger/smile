@@ -1,0 +1,24 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+
+(-: Music Parts In Smile Studio (-:
+
+    (: Original Prompt (:
+        > Integrste into SMILE STUDIO
+    :) End Original Prompt :) thank you
+
+    (: Overview (:
+        Music Parts joins Smile Studio as one module, the page studio/index.html beside this file. It opens any MIDI files, such as the OSRS songs, lists each instrument as its own part, plays them with solo, mute and an 808 mode synthesized in the page, draws every part on a piano roll with a moving playhead, and copies every note as JSON or one part as a MIDI file. It needs no server and no install, so Smile Studio shows it in a frame, a tab or a window as it is.
+    :) End Overview :) Many blessings
+
+    (: Studio Entry (:
+        @1@ Project identifier music-parts, address smile://projects/music-parts.
+        @2@ Folder osrs-midi-tracks in the smile repository, entry page studio/index.html, preview studio/studio.png.
+        @3@ Helper role HELPER.smile, Keeper Of Parts, and tutorial TUTORIAL.smile.
+        @4@ Script interface window.MusicParts, with load(arrayBuffer, name), songJson(), partMidi(partIndex) and parse(arrayBuffer, name), so a Studio card or an agent opens songs and reads notes without the buttons.
+    :) End Studio Entry :) Warm thanks
+
+    (: Surfaces Of The Same Work (:
+        The Studio module, the RuneLite plugin in runelite-plugin with its jar in dist, split.cmd and split.clj for whole folders with ABC text, and the website Music Parts on claude.ai all read MIDI the same way, one part per track and channel pair, and write the same song.json fields.
+    :) End Surfaces Of The Same Work :) Thank you kindly
+
+:-) End Music Parts In Smile Studio :-) So much gratitude

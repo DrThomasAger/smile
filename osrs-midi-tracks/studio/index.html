@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Parts Studio</title>
+<meta name="claude:search" content="Music Parts Studio, the Smile Studio module that opens MIDI files such as Old School RuneScape songs, lists each instrument as its own part, and plays them with solo, mute and an 808 drum and bass mode. Exports each part as MIDI and every note as JSON for editors and AI. Dark green studio panel with a song list, part rows and a piano roll.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f1,#0f1a14);--panel:light-dark(#e2ebe4,#17271e);--ink:light-dark(#13201a,#e8efe9);--gold:#f2b632;--green:#163d2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#f3f6f1;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:22px;margin:0 auto 0 0}
+button,label.btn{background:var(--gold);color:#13201a;border:0;border-radius:7px;padding:10px 14px;font:600 15px Inter,system-ui,sans-serif;min-height:44px;cursor:pointer}
+button.off{background:var(--panel);color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,label.btn:focus-within{outline:3px solid #fff;outline-offset:2px}
+input[type=file]{display:none}
+main{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px;padding:14px;max-width:1240px;margin:0 auto}
+.box{background:var(--panel);border-radius:10px;padding:12px}
+#songs button{display:block;width:100%;text-align:left;margin:0 0 6px;background:transparent;color:var(--ink);border:1px solid transparent}
+#songs button.on{background:var(--gold);color:#13201a}
+.part{display:grid;grid-template-columns:14px minmax(0,1fr) 52px 52px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid light-dark(#cbd8ce,#24382c)}
+.part i{width:14px;height:14px;border-radius:3px}
+.part button{padding:6px;min-height:40px}
+canvas{width:100%;height:220px;display:block;background:light-dark(#fff,#0b130e);border-radius:8px;margin-top:10px}
+#status{margin:8px 0 0;font-size:14px;opacity:.85}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Music Parts Studio</h1>
+  <label class="btn" title="Open one or many .mid files">Open MIDI<input id="file" type="file" accept=".mid,.midi" multiple></label>
+  <button id="play" disabled title="Play the song with the parts as set">Play</button>
+  <button id="stop" class="off" disabled title="Stop playing">Stop</button>
+  <button id="e808" class="off" title="TR-808 style drums and sub bass">808</button>
+</header>
+<main>
+  <section class="box"><b>Songs</b><div id="songs"><p>Open MIDI files, such as the OSRS songs, to list them here.</p></div></section>
+  <section class="box">
+    <b id="title">Parts</b>
+    <div id="parts"></div>
+    <canvas id="roll"></canvas>
+    <div class="row">
+      <button id="json" class="off" disabled title="Copy every note as JSON for an AI or code">Copy JSON</button>
+      <button id="mid" class="off" disabled title="Copy the chosen part as a base64 MIDI file">Copy part MIDI</button>
+    </div>
+    <p id="status">Wrote nothing yet.</p>
+  </section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const GM = "Acoustic Grand Piano,Bright Acoustic Piano,Electric Grand Piano,Honky-tonk Piano,Electric Piano 1,Electric Piano 2,Harpsichord,Clavinet,Celesta,Glockenspiel,Music Box,Vibraphone,Marimba,Xylophone,Tubular Bells,Dulcimer,Drawbar Organ,Percussive Organ,Rock Organ,Church Organ,Reed Organ,Accordion,Harmonica,Tango Accordion,Acoustic Guitar Nylon,Acoustic Guitar Steel,Electric Guitar Jazz,Electric Guitar Clean,Electric Guitar Muted,Overdriven Guitar,Distortion Guitar,Guitar Harmonics,Acoustic Bass,Electric Bass Finger,Electric Bass Pick,Fretless Bass,Slap Bass 1,Slap Bass 2,Synth Bass 1,Synth Bass 2,Violin,Viola,Cello,Contrabass,Tremolo Strings,Pizzicato Strings,Orchestral Harp,Timpani,String Ensemble 1,String Ensemble 2,Synth Strings 1,Synth Strings 2,Choir Aahs,Voice Oohs,Synth Choir,Orchestra Hit,Trumpet,Trombone,Tuba,Muted Trumpet,French Horn,Brass Section,Synth Brass 1,Synth Brass 2,Soprano Sax,Alto Sax,Tenor Sax,Baritone Sax,Oboe,English Horn,Bassoon,Clarinet,Piccolo,Flute,Recorder,Pan Flute,Blown Bottle,Shakuhachi,Whistle,Ocarina".split(",");
+const inst = p => p.channel === 9 ? "Drums" : (GM[p.program] || "Program " + (p.program + 1));
+const COLORS = ["#f2b632","#4fb286","#5b8def","#e46b6b","#b07de0","#3cc4c4","#e89b4f","#9ccc55"];
+let songs = [], cur = null, ac = null, nodes = [], is808 = false, startAt = 0, raf = 0;
+
+// Standard MIDI File reader, one part per track and channel pair
+function parse(buf, name) {
+  const d = new DataView(buf); let p = 0;
+  const str = n => { let s = ""; for (let i = 0; i < n; i++) s += String.fromCharCode(d.getUint8(p++)); return s; };
+  const vlq = () => { let v = 0, b; do { b = d.getUint8(p++); v = (v << 7) | (b & 127); } while (b & 128); return v; };
+  if (str(4) !== "MThd") throw new Error("not a MIDI file");
+  const hl = d.getUint32(p); p += 4; const ntr = d.getUint16(p + 2), ppq = d.getUint16(p + 4); p += hl;
+  const tempos = [[0, 500000]], parts = new Map();
+  for (let t = 0; t < ntr; t++) {
+    while (p < d.byteLength && str(4) !== "MTrk") { p += d.getUint32(p) + 4; }
+    const len = d.getUint32(p); p += 4; const end = p + len; let tick = 0, run = 0; const prog = new Array(16).fill(0), open = {};
+    while (p < end) {
+      tick += vlq(); let st = d.getUint8(p);
+      if (st & 128) p++; else st = run;
+      if (st === 0xff) { const ty = d.getUint8(p++), l = vlq();
+        if (ty === 0x51) tempos.push([tick, (d.getUint8(p) << 16) | (d.getUint8(p + 1) << 8) | d.getUint8(p + 2)]);
+        p += l; continue; }
+      if (st === 0xf0 || st === 0xf7) { p += vlq(); continue; }
+      run = st; const cmd = st & 0xf0, ch = st & 15, a = d.getUint8(p++), b = (cmd === 0xc0 || cmd === 0xd0) ? 0 : d.getUint8(p++);
+      if (cmd === 0xc0) prog[ch] = a;
+      else if (cmd === 0x90 && b > 0) (open[ch * 128 + a] ||= []).push([tick, b]);
+      else if (cmd === 0x80 || cmd === 0x90) { const q = open[ch * 128 + a]; if (!q || !q.length) continue;
+        const [s, v] = q.shift(), key = t + ":" + ch;
+        if (!parts.has(key)) parts.set(key, { track: t, channel: ch, program: prog[ch], notes: [] });
+        parts.get(key).notes.push({ pitch: a, velocity: v, start: s, end: tick }); }
+    }
+    p = end;
+  }
+  tempos.sort((x, y) => x[0] - y[0]);
+  const sec = tick => { let s = 0; for (let i = 0; i < tempos.length; i++) { const [t0, us] = tempos[i], t1 = i + 1 < tempos.length ? Math.min(tempos[i + 1][0], tick) : tick; if (t0 >= tick) break; if (t1 <= t0) continue; s += (t1 - t0) * us / ppq / 1e6; } return s; };
+  const list = [...parts.values()].sort((x, y) => x.track - y.track || x.channel - y.channel).map((q, i) => ({ ...q, n: i + 1, name: inst(q), solo: false, mute: false }));
+  list.forEach(q => q.notes.forEach(n => { n.t0 = sec(n.start); n.t1 = sec(n.end); }));
+  const length = Math.max(0, ...list.flatMap(q => q.notes.map(n => n.t1)));
+  return { name: name.replace(/\.midi?$/i, ""), ppq, tempos, parts: list, length };
+}
+
+function drawSongs() {
+  $("songs").innerHTML = songs.length ? "" : "<p>Open MIDI files, such as the OSRS songs, to list them here.</p>";
+  songs.forEach((s, i) => { const b = document.createElement("button"); b.textContent = s.name; b.className = s === cur ? "on" : ""; b.onclick = () => choose(i); $("songs").append(b); });
+}
+function choose(i) { stop(); cur = songs[i]; drawSongs(); drawParts(); drawRoll(-1);
+  $("title").textContent = cur.name + ", " + cur.parts.length + " parts";
+  for (const id of ["play", "stop", "json", "mid"]) $(id).disabled = false; }
+function drawParts() {
+  $("parts").innerHTML = "";
+  cur.parts.forEach((q, i) => {
+    const row = document.createElement("div"); row.className = "part";
+    const sw = document.createElement("i"); sw.style.background = COLORS[i % COLORS.length];
+    const lab = document.createElement("span"); lab.textContent = String(q.n).padStart(2, "0") + " " + q.name + "  " + q.notes.length;
+    lab.title = q.name + ", channel " + (q.channel + 1) + ", " + q.notes.length + " notes";
+    const s = document.createElement("button"), m = document.createElement("button");
+    s.textContent = "S"; m.textContent = "M"; s.title = "Solo this part"; m.title = "Mute this part";
+    const sync = () => { s.className = q.solo ? "" : "off"; m.className = q.mute ? "" : "off"; };
+    s.onclick = () => { q.solo = !q.solo; sync(); drawRoll(-1); }; m.onclick = () => { q.mute = !q.mute; sync(); drawRoll(-1); };
+    sync(); row.append(sw, lab, s, m); $("parts").append(row);
+  });
+}
+const audible = q => !q.mute && (!cur.parts.some(x => x.solo) || q.solo);
+
+function drawRoll(t) {
+  const c = $("roll"), w = c.width = c.clientWidth * devicePixelRatio, h = c.height = c.clientHeight * devicePixelRatio, g = c.getContext("2d");
+  g.clearRect(0, 0, w, h); if (!cur) return;
+  const all = cur.parts.flatMap(q => q.notes), lo = Math.min(...all.map(n => n.pitch)) - 1, hi = Math.max(...all.map(n => n.pitch)) + 1, L = cur.length || 1;
+  cur.parts.forEach((q, i) => { g.fillStyle = COLORS[i % COLORS.length]; g.globalAlpha = audible(q) ? 1 : .18;
+    q.notes.forEach(n => g.fillRect(n.t0 / L * w, h - (n.pitch - lo + 1) / (hi - lo + 1) * h, Math.max(2, (n.t1 - n.t0) / L * w), Math.max(2, h / (hi - lo + 1) - 1))); });
+  g.globalAlpha = 1; if (t >= 0) { g.fillStyle = "#e46b6b"; g.fillRect(t / L * w, 0, 2 * devicePixelRatio, h); }
+}
+
+// Sound, synthesized in the page, 808 drums and sub bass when 808 is on
+function voice(q, n, when) {
+  const dur = Math.max(.05, n.t1 - n.t0), vel = n.velocity / 127 * .22, f = 440 * 2 ** ((n.pitch - 69) / 12), out = ac.createGain();
+  out.connect(ac.destination);
+  if (q.channel === 9) return drum(n.pitch, when, vel, out);
+  const o = ac.createOscillator(), bass = q.program >= 32 && q.program <= 39;
+  o.type = is808 && bass ? "sine" : bass ? "triangle" : q.program >= 72 && q.program <= 79 ? "sine" : "sawtooth";
+  o.frequency.value = f; if (is808 && bass) o.frequency.setValueAtTime(f * 1.5, when), o.frequency.exponentialRampToValueAtTime(f, when + .06);
+  const lp = ac.createBiquadFilter(); lp.frequency.value = 2400; o.connect(lp); lp.connect(out);
+  out.gain.setValueAtTime(0, when); out.gain.linearRampToValueAtTime(vel * (is808 && bass ? 2 : 1), when + .01);
+  out.gain.setTargetAtTime(0, when + dur, is808 && bass ? .25 : .08);
+  o.start(when); o.stop(when + dur + 1.2); nodes.push(o);
+}
+function drum(pitch, when, vel, out) {
+  const kick = [35, 36].includes(pitch), snare = [38, 40, 39].includes(pitch);
+  if (kick) { const o = ac.createOscillator(); o.frequency.setValueAtTime(is808 ? 150 : 120, when); o.frequency.exponentialRampToValueAtTime(is808 ? 45 : 55, when + .12);
+    out.gain.setValueAtTime(vel * (is808 ? 5 : 3), when); out.gain.exponentialRampToValueAtTime(.001, when + (is808 ? .9 : .25)); o.connect(out); o.start(when); o.stop(when + 1); nodes.push(o); return; }
+  const len = snare ? (is808 ? .22 : .15) : .05, b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
+  const s = ac.createBufferSource(), hp = ac.createBiquadFilter(); s.buffer = b; hp.type = "highpass"; hp.frequency.value = snare ? 1200 : 7000;
+  s.connect(hp); hp.connect(out); out.gain.setValueAtTime(vel * (snare ? 2.4 : 1.2), when); out.gain.exponentialRampToValueAtTime(.001, when + len);
+  s.start(when); nodes.push(s);
+}
+function play() {
+  if (!cur) return; stop(); ac ||= new AudioContext(); ac.resume();
+  startAt = ac.currentTime + .1;
+  cur.parts.filter(audible).forEach(q => q.notes.forEach(n => voice(q, n, startAt + n.t0)));
+  $("status").textContent = "Playing " + cur.name + (is808 ? " with 808" : "") + ", " + cur.parts.filter(audible).length + " of " + cur.parts.length + " parts sounding.";
+  const tick = () => { const t = ac.currentTime - startAt; drawRoll(t); if (t < cur.length + .5) raf = requestAnimationFrame(tick); else $("status").textContent = "Played " + cur.name + "."; };
+  raf = requestAnimationFrame(tick);
+}
+function stop() { cancelAnimationFrame(raf); nodes.forEach(o => { try { o.stop(); } catch (e) {} }); nodes = []; if (cur) drawRoll(-1); }
+
+// Exports for editors and AI
+function songJson() { return JSON.stringify({ song: cur.name, ticks_per_quarter: cur.ppq, length_ms: Math.round(cur.length * 1000),
+  parts: cur.parts.map(q => ({ part: q.n, instrument: q.name, program: q.program, channel: q.channel + 1, notes: q.notes.length })),
+  notes: cur.parts.flatMap(q => q.notes.map(n => ({ part: q.n, pitch: n.pitch, velocity: n.velocity, start: n.start, end: n.end, start_ms: Math.round(n.t0 * 1000), end_ms: Math.round(n.t1 * 1000) }))).sort((a, b) => a.start - b.start) }, null, 1); }
+function partMidi(q) {
+  const ev = [], v = n => { const o = [n & 127]; while (n >>= 7) o.unshift((n & 127) | 128); return o; };
+  cur.tempos.forEach(([t, us]) => ev.push([t, [0xff, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255]]));
+  if (q.channel !== 9) ev.push([0, [0xc0 | q.channel, is808 && q.program >= 32 && q.program <= 39 ? 39 : q.program]]);
+  q.notes.forEach(n => { ev.push([n.start, [0x90 | q.channel, n.pitch, n.velocity]]); ev.push([n.end, [0x80 | q.channel, n.pitch, 0]]); });
+  ev.sort((a, b) => a[0] - b[0]); let last = 0; const body = [];
+  ev.forEach(([t, m]) => { body.push(...v(t - last), ...m); last = t; }); body.push(0, 0xff, 0x2f, 0);
+  const u32 = n => [n >>> 24, n >> 16 & 255, n >> 8 & 255, n & 255];
+  return new Uint8Array([77, 84, 104, 100, 0, 0, 0, 6, 0, 1, 0, 1, cur.ppq >> 8, cur.ppq & 255, 77, 84, 114, 107, ...u32(body.length), ...body]);
+}
+async function copy(text, what) { try { await navigator.clipboard.writeText(text); $("status").textContent = "Copied " + what + "."; } catch (e) { $("status").textContent = "The clipboard is closed to this page, so nothing was copied."; } }
+
+$("file").onchange = async e => {
+  let added = 0, skipped = 0;
+  for (const f of e.target.files) { try { songs.push(parse(await f.arrayBuffer(), f.name)); added++; } catch (x) { skipped++; } }
+  songs.sort((a, b) => a.name.localeCompare(b.name)); drawSongs();
+  $("status").textContent = "Opened " + added + " songs" + (skipped ? ", " + skipped + " unreadable" : "") + ".";
+  if (!cur && songs.length) choose(0);
+};
+$("play").onclick = play; $("stop").onclick = stop;
+$("e808").onclick = () => { is808 = !is808; $("e808").className = is808 ? "" : "off"; };
+$("json").onclick = () => copy(songJson(), "every note of " + cur.name + " as JSON");
+$("mid").onclick = () => { const q = cur.parts.find(x => x.solo) || cur.parts[0]; let s = ""; partMidi(q).forEach(b => s += String.fromCharCode(b)); copy(btoa(s), "part " + q.n + " " + q.name + " as base64 MIDI"); };
+addEventListener("resize", () => drawRoll(-1));
+window.MusicParts = { parse, songJson: () => cur && songJson(), partMidi: i => cur && partMidi(cur.parts[i]), load: (buf, name) => { songs.push(parse(buf, name)); drawSongs(); choose(songs.length - 1); } };
+}
+</script>
+</body>
+</html>
