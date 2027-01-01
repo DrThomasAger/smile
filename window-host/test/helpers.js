@@ -5,7 +5,8 @@ let port = +(process.env.TEST_PORT || 5550);   // a second run beside this one t
 async function startHost() {
   const p = port++, data = fs.mkdtempSync(path.join(os.tmpdir(), 'smile-host-'));
   const proc = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT: p, SMILE_DATA: data }, stdio: 'pipe' });
-  await new Promise((ok, no) => { proc.stdout.on('data', d => String(d).includes('Smile Window Host') && ok()); proc.on('exit', no); });
+  let err = ''; proc.stderr.on('data', d => err += d);
+  await new Promise((ok, no) => { proc.stdout.on('data', d => String(d).includes('Smile Window Host') && ok()); proc.on('exit', c => no(new Error(`host exited (${c}): ${err.trim()}`))); });
   const base = `http://localhost:${p}`;
   const api = async (u, b) => { const r = await fetch(base + u, b ? { method: 'POST', body: JSON.stringify(b) } : {}); return { status: r.status, text: await r.text() }; };
   const json = async (u, b) => JSON.parse((await api(u, b)).text);

@@ -43,7 +43,7 @@ const K = {
 };
 
 // Terminal output with its colour and cursor codes taken out.
-const plain = s => String(s ?? '').replace(/\x1b\[[0-9;?]*[ -\/]*[@-~]|\x1b\][^\x07]*\x07/g, '');
+const plain = s => String(s ?? '').replace(/\x1b\[[0-9;?]*[ -\/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '');
 const oneLine = s => String(s ?? '').replace(/[\r\n]+/g, ' ');
 
 // The acknowledgement of one job, and the instruction carrying it.

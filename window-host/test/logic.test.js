@@ -6,6 +6,7 @@ const each = (name, rows, fn) => rows.forEach((r, i) => test(`${name} ${i + 1}, 
 
 each('H1 plain', [
   ['colour codes go', '\x1b[31mlotus\x1b[0m', 'lotus'], ['cursor moves go', 'a\x1b[2K\x1b[1Gb', 'ab'], ['a title sequence goes', '\x1b]0;title\x07x', 'x'],
+  ['an ST-terminated hyperlink sequence goes', '\x1b]8;;https://example.com\x1b\\link\x1b]8;;\x1b\\', 'link'],
   ['plain text stays', 'jasmine 44', 'jasmine 44'], ['empty stays empty', '', ''], ['nil is empty', null, ''], ['undefined is empty', undefined, ''],
 ], (i, o) => eq(L.plain(i), o));
 

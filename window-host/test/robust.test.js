@@ -50,3 +50,26 @@ test('I14 with answer off, a first screen is left for the person', async () => {
   const { id } = await h.json('/api/spawn', { cmd: trustProgram }); await new Promise(r => setTimeout(r, 1500));
   assert.ok(!(await h.ledger()).some(e => e.kind === 'screen-answered' && e.id === id));
 });
+test('I15 killing a window cancels pending swarm checks and resends', async () => {
+  const { id } = await h.json('/api/spawn', { cmd: 'sleep 5' });
+  const { job } = await h.json('/api/swarm', { ids: [id], text: 'lotus # {ACK}', waitMs: 250, retries: 2 });
+  await h.json('/api/kill', { id });
+  await new Promise(r => setTimeout(r, 900));
+  assert.strictEqual((await h.ledger()).filter(e => e.job === job).length, 0);
+});
+test('I16 multi-byte UTF-8 JSON split across TCP chunks is decoded intact', async () => {
+  const http = require('http'), port = +new URL(h.base).port;
+  const payload = Buffer.from(JSON.stringify({ cmd: 'echo "🌸 lotus 日本語"' }), 'utf8');
+  const cut = payload.indexOf(0xf0) + 2;   // split right in the middle of the 4-byte emoji
+  const res = await new Promise((ok, no) => {
+    const req = http.request({ host: '127.0.0.1', port, path: '/api/spawn', method: 'POST', headers: { 'content-length': payload.length } }, r => {
+      let b = ''; r.on('data', c => b += c); r.on('end', () => ok({ status: r.statusCode, json: JSON.parse(b) }));
+    });
+    req.on('error', no); req.write(payload.subarray(0, cut)); setTimeout(() => req.end(payload.subarray(cut)), 20);
+  });
+  assert.strictEqual(res.status, 200);
+  const w = (await h.json('/api/windows')).find(x => x.id === res.json.id);
+  assert.strictEqual(w.cmd, 'echo "🌸 lotus 日本語"');
+  await h.json('/api/kill', { id: res.json.id });
+});
+

@@ -44,19 +44,21 @@ const hostCall = call => fetch(HOST + call.path, { method: call.method, headers:
 // Send a prompt to a Window Host window and read what it writes back over the window's output socket.
 const runPrompt = (id, command, ms) => new Promise(async ok => {
   const started = new Date().toISOString();
+  let ws, hardStop, settle;
   try {
     const spawned = await hostCall(L.spawnCall(command));
     if (!spawned || !spawned.id) return ok({ code: null, out: '', err: 'the Window Host opened no window', startedAt: started, endedAt: new Date().toISOString() });
     let out = '', lastAt = Date.now(), done = false;
     const WebSocket = globalThis.WebSocket;
-    const ws = new WebSocket(HOST.replace(/^http/, 'ws') + '/ws?id=' + spawned.id);
-    const finish = () => { if (done) return; done = true; try { ws.close(); } catch (e) {} ok({ code: 0, out, err: '', startedAt: started, endedAt: new Date().toISOString() }); };
+    ws = new WebSocket(HOST.replace(/^http/, 'ws') + '/ws?id=' + encodeURIComponent(spawned.id));
+    const finish = (err = '') => { if (done) return; done = true; clearTimeout(hardStop); clearInterval(settle); try { ws.close(); } catch (e) {} ok({ code: err ? null : 0, out, err, startedAt: started, endedAt: new Date().toISOString() }); };
     ws.onmessage = e => { out += typeof e.data === 'string' ? e.data : ''; lastAt = Date.now(); };
+    ws.onerror = e => finish(String(e && e.message || 'window socket error'));
     await hostCall(L.promptCall(spawned.id, command));
-    const hardStop = setTimeout(finish, ms);                    // the window's own cap
+    hardStop = setTimeout(() => finish(), ms);                  // the window's own cap
     // return early once the window has gone quiet after writing something, so a quick reply does not wait the full cap
-    const settle = setInterval(() => { if (out && Date.now() - lastAt > L.SETTLE_MS) { clearTimeout(hardStop); clearInterval(settle); finish(); } }, 300);
-  } catch (e) { ok({ code: null, out: '', err: String(e), startedAt: started, endedAt: new Date().toISOString() }); }
+    settle = setInterval(() => { if (out && Date.now() - lastAt > L.SETTLE_MS) finish(); }, 300);
+  } catch (e) { clearTimeout(hardStop); clearInterval(settle); try { ws && ws.close(); } catch (_) {} ok({ code: null, out: '', err: String(e), startedAt: started, endedAt: new Date().toISOString() }); }
 });
 
 // One answer for one queued id: read the command, check it, run it by its kind, write done/<id>.json.
